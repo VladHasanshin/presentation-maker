@@ -13,6 +13,8 @@ import { createDefaultTextObject, createDefaultImageObject } from '@/functions/o
 import styles from './Toolbar.module.css'
 import { useSelector } from 'react-redux';
 import { getPresentation } from '@/store/selectors.js';
+import { useNavigate } from 'react-router-dom';
+import { logout } from '@/services/auth.js';
 
 interface ToolbarProps {
     canUndo: boolean;
@@ -24,10 +26,16 @@ interface ToolbarProps {
 }
 
 function Toolbar({canUndo, canRedo, onPreview, onUndo, onRedo, onExportPdf}: ToolbarProps) {
+    const navigate = useNavigate();
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const activeSlideId = presentation?.activeSlide;
+
+    function handleLogout(): void {
+        logout();
+        navigate('/login', {replace: true})
+    }
     
     function handleSave(): void {
         if (!presentation) return;
@@ -119,6 +127,10 @@ function Toolbar({canUndo, canRedo, onPreview, onUndo, onRedo, onExportPdf}: Too
             <Button
                 text='Просмотр'
                 onClick={onPreview}
+            />
+            <Button
+                text='Выйти из аккаунта'
+                onClick={handleLogout}
             />
             <input 
                 type="file" 

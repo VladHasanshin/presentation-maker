@@ -1,0 +1,102 @@
+.login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f8f9fa;
+}
+
+.loginForm {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.loginForm h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 500;
+    color: #202124;
+}
+
+.loginEmail,
+.loginPassword {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: #3c4043;
+}
+
+.loginEmail input,
+.loginPassword input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+}
+
+.loginForm button {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+    background: #1a73e8;
+}
+
+.loginForm button:not(:disabled):hover {
+    background: #1765cc;
+}
+
+.loginForm button:disabled {
+    color: #ffffff;
+    background: #9aa0a6;
+}
+
+.error {
+    margin: 0;
+    color: #d93025;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.serverError {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fce8e6;
+    color: #c5221f;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.loginForm > p {
+    margin: 4px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #5f6368;
+}
+
+.loginForm a {
+    color: #1a73e8;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.loginForm a:hover {
+    text-decoration: underline;
+}
+
+@media screen and (max-width: 480px) {
+    .loginForm {
+        padding: 24px;
+    }
+}

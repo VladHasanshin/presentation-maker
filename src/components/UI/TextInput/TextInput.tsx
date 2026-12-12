@@ -5,7 +5,7 @@ import styles from './TextInput.module.css'
 interface TextInputProps {
     value: string;
     placeholder?: string;
-    type?: 'text' | 'color' | 'number' | 'textarea';
+    type?: 'text' | 'color' | 'number' | 'textarea' | 'email' | 'password';
     className?: string;
     style?: React.CSSProperties;
     autoFocus?: boolean;
