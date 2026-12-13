@@ -3,8 +3,8 @@ import styles from './RegisterPage.module.css'
 import { TextInput } from '@/components/UI/TextInput/TextInput';
 import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/UI/Button/Button';
-import { validateEmail, validatePassword, validatePasswordConfirm } from '@/functions/authValidation';
 import { register } from '@/services/auth';
+import { RegisterSchema } from '@/schemas/auth';
 
 interface RegisterErrors {
   email?: string;
@@ -25,18 +25,28 @@ function RegisterPage() {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const emailError = validateEmail(email);
-    const passwordError = validatePassword(password);
-    const passwordConfirmError = validatePasswordConfirm(password, passwordConfirm);
+    const result = RegisterSchema.safeParse({
+      email: email.trim(),
+      password,
+      passwordConfirm
+    })
 
-    setError({
-      email: emailError ?? undefined,
-      password: passwordError ?? undefined,
-      passwordConfirm: passwordConfirmError ?? undefined,
-    });
+    if (!result.success) {
+      const fieldErrors: RegisterErrors = {};
 
-    if (emailError || passwordError || passwordConfirmError) return;
+      for (const issue of result.error.issues) {
+        const field = issue.path[0];
 
+        if (field === 'email' || field === 'password' || field === 'passwordConfirm') {
+          fieldErrors[field] = issue.message;
+        }
+      }
+
+      setError(fieldErrors);
+      return;
+    }
+
+    setError({});
     setServerError('');
     setLoading(true);
 

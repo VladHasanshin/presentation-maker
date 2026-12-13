@@ -2,9 +2,9 @@ import { useState, type SubmitEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/UI/Button/Button.js';
 import { TextInput } from '@/components/UI/TextInput/TextInput.js';
-import { validateEmail, validatePassword } from '@/functions/authValidation.js';
 import { login } from '@/services/auth.js';
 import styles from './LoginPage.module.css';
+import { LoginSchema } from '@/schemas/auth';
 
 interface LoginErrors {
   email?: string;
@@ -23,16 +23,27 @@ function LoginPage() {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const emailError = validateEmail(email);
-    const passwordError = validatePassword(password);
+    const result = LoginSchema.safeParse({
+      email: email.trim(),
+      password
+    });
 
-    setError({
-      email: emailError ?? undefined,
-      password: passwordError ?? undefined
-    })
+    if (!result.success) {
+      const fieldErrors: LoginErrors = {};
 
-    if (emailError || passwordError) return;
-    
+      for (const issue of result.error.issues) {
+        const field = issue.path[0];
+
+        if (field === 'email' || field === 'password') {
+          fieldErrors[field] = issue.message;
+        }
+      }
+
+      setError(fieldErrors);
+      return;
+    }
+
+    setError({});
     setServerError('');
     setLoading(true);
 

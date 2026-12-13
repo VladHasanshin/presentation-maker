@@ -10,7 +10,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
     const user = request.user;
 
     const presentations = prepare(
-      'SELECT id, name, thumbnail, created_at, updated_at FROM presentations WHERE user_id = ? ORDER BY updated_at DESC'
+      'SELECT id, name, data, created_at, updated_at FROM presentations WHERE user_id = ? ORDER BY updated_at DESC'
     ).all(user.id) as any[];
 
     return presentations;

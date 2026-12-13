@@ -4,4 +4,3 @@ export * from './types/objects.js';
 export * from './functions/presentation.js';
 export * from './functions/slide.js';
 export * from './functions/objects.js';
-export * from './functions/authValidation.js';
