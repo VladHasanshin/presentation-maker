@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Toolbar } from '@/components/Toolbar/Toolbar.js';
 import { SlideList } from '@/components/Slides/SlideList/SlideList.js';
@@ -10,14 +10,49 @@ import { usePdfExport } from '@/hooks/usePdfExport.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { getPresentation, getPreview } from '@/store/selectors.js';
+import { getPresentation as fetchPresentation } from '@/services/presentation.js';
 import styles from './EditorPage.module.css';
+import { useParams } from 'react-router-dom';
+import { setPresentation } from '@/store/slices/presentationSlice.js';
+import { createPresentation } from '@/functions/presentation.js'
 
 function EditorPage() {
+  const { id } = useParams<{ id: string }>()
   const dispatch = useAppDispatch();
   const presentation = useSelector(getPresentation);
   const isPreviewMode = useSelector(getPreview);
   const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
+
+  const [loading, setLoading] = useState(Boolean(id));
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    if (!id) {
+      dispatch(setPresentation(createPresentation('Новая презентация')))
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+    setLoadError('');
+
+    fetchPresentation(id)
+      .then((p) => {
+        if (!cancelled) dispatch(setPresentation(p));
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setLoadError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      })
+
+    return () => {
+      cancelled = true;
+    }  
+  }, [id, dispatch])
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -47,7 +82,11 @@ function EditorPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onUndo, onRedo]);
 
-  if (!presentation) {
+  if (loadError) {
+    return <div className={styles.noPresentation}>{loadError}</div>;
+  }
+
+  if (loading || !presentation) {
     return <div className={styles.noPresentation}>Загрузка...</div>;
   }
 

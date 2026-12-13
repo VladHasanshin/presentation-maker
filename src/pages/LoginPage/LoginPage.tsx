@@ -4,7 +4,7 @@ import { Button } from '@/components/UI/Button/Button.js';
 import { TextInput } from '@/components/UI/TextInput/TextInput.js';
 import { login } from '@/services/auth.js';
 import styles from './LoginPage.module.css';
-import { LoginSchema } from '@/schemas/auth';
+import { LoginSchema } from '@/schemas/auth.js';
 
 interface LoginErrors {
   email?: string;
@@ -49,7 +49,7 @@ function LoginPage() {
 
     try {
       await login(email.trim(), password);
-      navigate('/editor', {replace: true});
+      navigate('/', { replace: true });
     } catch {
       setServerError('Не удалось войти. Попробуйте еще раз.')
     } finally {
