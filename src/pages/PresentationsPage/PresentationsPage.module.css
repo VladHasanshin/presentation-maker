@@ -73,20 +73,8 @@
 .action {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 12px;
-}
-
-.view {
-    font-size: 14px;
-    font-weight: 500;
-    color: #1a73e8;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.view:hover {
-    text-decoration: underline;
 }
 
 .delete {

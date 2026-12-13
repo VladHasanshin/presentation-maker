@@ -49,9 +49,6 @@ function PresentationsPage() {
                                 {p.name}
                             </Link>
                             <div className={styles.action}>
-                                <Link className={styles.view} to={`/view/${p.id}`}>
-                                    Просмотр
-                                </Link>
                                 <Button
                                     text="Удалить"
                                     className={styles.delete}
