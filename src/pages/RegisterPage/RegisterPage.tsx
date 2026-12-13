@@ -1,10 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom';
-import styles from './RegisterPage.module.css'
-import { TextInput } from '@/components/UI/TextInput/TextInput';
+import styles from './RegisterPage.module.css';
+import { TextInput } from '@/components/UI/TextInput/TextInput.js';
 import { useState, type SubmitEvent } from 'react';
-import { Button } from '@/components/UI/Button/Button';
-import { register } from '@/services/auth';
-import { RegisterSchema } from '@/schemas/auth';
+import { Button } from '@/components/UI/Button/Button.js';
+import { register } from '@/services/auth.js';
+import { RegisterSchema } from '@/schemas/auth.js';
 
 interface RegisterErrors {
   email?: string;

@@ -1,4 +1,4 @@
-import type { TextObject, ImageObject, SlideObject } from "@/schemas/presentation"
+import type { TextObject, ImageObject, SlideObject } from "@/schemas/presentation.js"
 
 type ObjectId = {
     objectId: string

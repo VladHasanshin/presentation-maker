@@ -1,5 +1,5 @@
-import { PresentationSchema, type Presentation } from "@/schemas/presentation";
-import { getToken } from "./auth";
+import { PresentationSchema, type Presentation } from "@/schemas/presentation.js";
+import { getToken } from "./auth.js";
 
 const API_BASE = 'http://localhost:3000/api';
 
