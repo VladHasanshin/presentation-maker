@@ -9,15 +9,20 @@ interface PresentationRow {
     data: string
 }
 
-function authHeaders(): Record<string, string> {
+function authHeaders(json = false): Record<string, string> {
     const token = getToken();
 
     if (!token) throw new Error('Необходима авторизация');
 
-    return {
-        "Content-Type": "application/json",
+    const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`
+    };
+
+    if (json) {
+        headers['Content-Type'] = 'application/json';
     }
+
+    return headers;
 }
 
 function rowToPresentation(row: PresentationRow): Presentation {
@@ -73,7 +78,7 @@ async function savePresentation(presentation: Presentation): Promise<void> {
 
     const putRes = await fetch(`${API_BASE}/presentations/${presentation.id}`, {
         method: 'PUT',
-        headers: authHeaders(),
+        headers: authHeaders(true),
         body
     });
 
@@ -83,7 +88,7 @@ async function savePresentation(presentation: Presentation): Promise<void> {
 
     const postRes = await fetch(`${API_BASE}/presentations`, {
         method: 'POST',
-        headers: authHeaders(),
+        headers: authHeaders(true),
         body
     });
 
