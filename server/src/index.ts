@@ -16,7 +16,10 @@ const app = Fastify({ logger: true });
 // --- Регистрация плагинов (middleware) ---
 
 // CORS — разрешает запросы с фронтенда (localhost:5173)
-await app.register(cors, { origin: true });
+await app.register(cors, {
+  origin: true,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+});
 
 // Helmet — защитные HTTP-заголовки
 await app.register(helmet);
