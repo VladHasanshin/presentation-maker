@@ -13,6 +13,8 @@ import styles from './Toolbar.module.css';
 import { useSelector } from 'react-redux';
 import { getPresentation } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
+import { useHistoryUI } from '@/hooks/useHistoryUI.js';
+import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import type { SaveStatus } from '@/hooks/useAutoSave.js';
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
@@ -30,19 +32,15 @@ const SAVE_STATUS_CLASS: Record<SaveStatus, string> = {
 };
 
 interface ToolbarProps {
-    canUndo: boolean;
-    canRedo: boolean;
     saveStatus: SaveStatus;
-    onPreview: () => void;
-    onUndo: () => void;
-    onRedo: () => void;
     onExportPdf: () => void;
 }
 
-function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExportPdf }: ToolbarProps) {
+function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
     const navigate = useNavigate();
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
+    const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const activeSlideId = presentation?.activeSlide;
 
@@ -129,7 +127,7 @@ function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onEx
 
             <div className={styles.group}>
                 <Button text="Экспорт PDF" onClick={onExportPdf} />
-                <Button text="Просмотр" variant="primary" onClick={onPreview} />
+                <Button text="Просмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
                 {saveStatus !== 'idle' && (
                     <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
                         <span className={styles.saveDot} />

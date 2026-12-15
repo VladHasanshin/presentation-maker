@@ -5,10 +5,10 @@ import { App } from './components/App.js';
 import { createTestPresentation } from './data.js';
 import { Provider } from 'react-redux';
 import { store } from './store/index.js';
-import { setPresentation } from './store/slices/presentationSlice.js';
+import { loadPresentation } from './store/slices/historySlice.js';
 
 const initialData = createTestPresentation();
-store.dispatch(setPresentation(initialData));
+store.dispatch(loadPresentation(initialData));
 const root = createRoot(document.getElementById('root')!);
 
 root.render(

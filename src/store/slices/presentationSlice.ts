@@ -44,7 +44,9 @@ const initialState: PresentationState = {
     presentation: null
 }
 
-function updateActiveSlide(state: PresentationState, transform: (slide: Slide) => Slide): void {
+type SlideTransform = (slide: Slide) => Slide;
+
+function updateActiveSlide(state: PresentationState, transform: SlideTransform): void {
     if (!state.presentation || !state.presentation.activeSlide) return;
     const activeId = state.presentation.activeSlide;
     state.presentation.slides = state.presentation.slides.map(
@@ -52,19 +54,11 @@ function updateActiveSlide(state: PresentationState, transform: (slide: Slide) =
     );
 }
 
-function withActiveSlide(state: PresentationState, fn: (slide: Slide, ...args: any[]) => Slide, ...args: any[]): void {
-    updateActiveSlide(state, (slide) => fn(slide, ...args));
-}
-
 const presentationSlice = createSlice({
     name: 'presentation',
     initialState,
     reducers: {
         setPresentation: (state, action: PayloadAction<Presentation>) => {
-            state.presentation = action.payload;
-        },
-        // Нужен для middleware
-        restorePresentation: (state, action: PayloadAction<Presentation>) => {
             state.presentation = action.payload;
         },
         setActiveSlide: (state, action: PayloadAction<string>) => {
@@ -92,22 +86,22 @@ const presentationSlice = createSlice({
             state.presentation = duplicateSlideFn(current(state.presentation), action.payload.slideId);
         },
         setSlideBackgroundColor: (state, action: PayloadAction<string>) => {
-            withActiveSlide(state, setSlideBackgroundColorFn, action.payload);
+            updateActiveSlide(state, (slide) => setSlideBackgroundColorFn(slide, action.payload));
         },
         setSlideBackgroundImage: (state, action: PayloadAction<string>) => {
-            withActiveSlide(state, setSlideBackgroundImageFn, action.payload);
+            updateActiveSlide(state, (slide) => setSlideBackgroundImageFn(slide, action.payload));
         },
         setSlideBackgroundGradient: (state, action: PayloadAction<GradientParams>) => {
-            withActiveSlide(state, setSlideBackgroundGradientFn, action.payload);
+            updateActiveSlide(state, (slide) => setSlideBackgroundGradientFn(slide, action.payload));
         },
         clearSlideBackground: (state) => {
-            withActiveSlide(state, clearSlideBackgroundFn);
+            updateActiveSlide(state, clearSlideBackgroundFn);
         },
         addTextObject: (state, action: PayloadAction<TextObjectInput>) => {
-            withActiveSlide(state, addTextObjectFn, action.payload);
+            updateActiveSlide(state, (slide) => addTextObjectFn(slide, action.payload));
         },
         addImageObject: (state, action: PayloadAction<ImageObjectInput>) => {
-            withActiveSlide(state, addImageObjectFn, action.payload);
+            updateActiveSlide(state, (slide) => addImageObjectFn(slide, action.payload));
         },
         moveObjects: (state, action: PayloadAction<MoveObjectParams[]>) => {
             updateActiveSlide(state, (slide) => moveObjectsFn(slide, action.payload));
@@ -119,17 +113,16 @@ const presentationSlice = createSlice({
             updateActiveSlide(state, (slide) => removeObjectsFn(slide, action.payload));
         },
         updateTextObjectStyle: (state, action: PayloadAction<UpdateTextObjectStyleParams>) => {
-            withActiveSlide(state, updateTextObjectStyleFn, action.payload);
+            updateActiveSlide(state, (slide) => updateTextObjectStyleFn(slide, action.payload));
         },
         updateTextContent: (state, action: PayloadAction<{ objectId: string; text: string }>) => {
-            withActiveSlide(state, updateTextContentFn, action.payload);
+            updateActiveSlide(state, (slide) => updateTextContentFn(slide, action.payload));
         },
     }
 });
 
 export const {
   setPresentation,
-  restorePresentation,
   setActiveSlide,
   updatePresentationName,
   addSlide,

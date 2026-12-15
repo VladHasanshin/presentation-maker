@@ -3,7 +3,7 @@ import type { Background, Slide } from '@/types/slide.js';
 import { moveObjects, removeObjects, resizeObjects, updateTextContent, updateTextObjectStyle } from '@/store/slices/presentationSlice.js';
 import { useEffect, useState } from 'react';
 import { useFitScale } from '@/hooks/useFitScale.js';
-import { SlidePreview } from '../Slides/SlidePreview/SlidePreview.js';
+import { SlidePreview, type SlideEditing } from '../Slides/SlidePreview/SlidePreview.js';
 import { SlideProperties } from '../SlideProperties/SlideProperties.js';
 import styles from './Workspace.module.css';
 import { useAppDispatch } from '@/store/hooks.js';
@@ -137,6 +137,15 @@ function Workspace() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeSlide?.id, selectedIds]);
 
+  const editing: SlideEditing = {
+    selectedIds,
+    onTextChange: handleTextChange,
+    onObjectClick: handleSelectObject,
+    onEmptyClick: handleEmptyClick,
+    onObjectsMove: handleObjectsMove,
+    onObjectsResize: handleObjectsResize
+  };
+
   if (!presentation) return null;
   return (
     <div className={styles.workspace}>
@@ -145,12 +154,7 @@ function Workspace() {
         ? <SlidePreview 
             slide={previewSlide}
             scale={scale} 
-            selectedIds={selectedIds} 
-            onTextChange={handleTextChange} 
-            onObjectClick={handleSelectObject} 
-            onEmptyClick={handleEmptyClick} 
-            onObjectsMove={handleObjectsMove} 
-            onObjectsResize={handleObjectsResize}
+            editing={editing}
           />
         : <p className={styles.empty}>Слайд не выбран</p>
         }

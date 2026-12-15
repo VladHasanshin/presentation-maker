@@ -4,7 +4,6 @@ import { pushHistory } from "./slices/historySlice";
 
 const EXCLUDED = new Set([
     'presentation/setPresentation',
-    'presentation/restorePresentation',
     'presentation/setActiveSlide'
 ])
 

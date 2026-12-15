@@ -14,7 +14,7 @@ import { getPresentation, getPreview } from '@/store/selectors.js';
 import { getPresentation as fetchPresentation } from '@/services/presentation.js';
 import styles from './EditorPage.module.css';
 import { useParams } from 'react-router-dom';
-import { setPresentation } from '@/store/slices/presentationSlice.js';
+import { loadPresentation } from '@/store/slices/historySlice.js';
 import { createPresentation } from '@/functions/presentation.js'
 
 function EditorPage() {
@@ -22,7 +22,7 @@ function EditorPage() {
   const dispatch = useAppDispatch();
   const presentation = useSelector(getPresentation);
   const isPreviewMode = useSelector(getPreview);
-  const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
+  const { onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
   const { status: saveStatus } = useAutoSave(presentation);
 
@@ -31,7 +31,7 @@ function EditorPage() {
 
   useEffect(() => {
     if (!id) {
-      dispatch(setPresentation(createPresentation('Новая презентация')))
+      dispatch(loadPresentation(createPresentation('Новая презентация')))
       setLoading(false);
       return;
     }
@@ -42,7 +42,7 @@ function EditorPage() {
 
     fetchPresentation(id)
       .then((p) => {
-        if (!cancelled) dispatch(setPresentation(p));
+        if (!cancelled) dispatch(loadPresentation(p));
       })
       .catch((e: Error) => {
         if (!cancelled) setLoadError(e.message);
@@ -104,11 +104,6 @@ function EditorPage() {
   return (
     <div className={styles.editorPageContainer}>
       <Toolbar
-        onPreview={() => dispatch(setPreviewMode(true))}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        onUndo={onUndo}
-        onRedo={onRedo}
         onExportPdf={() => exportToPdf(presentation)}
         saveStatus={saveStatus}
       />
