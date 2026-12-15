@@ -70,7 +70,7 @@ async function getPresentation(id: string): Promise<Presentation> {
     return rowToPresentation(row);
 }
 
-async function savePresentation(presentation: Presentation): Promise<void> {
+async function savePresentation(presentation: Presentation): Promise<Presentation> {
     const body = JSON.stringify({
         name: presentation.name,
         data: JSON.stringify(presentation)
@@ -82,7 +82,7 @@ async function savePresentation(presentation: Presentation): Promise<void> {
         body
     });
 
-    if (putRes.ok) return;
+    if (putRes.ok) return rowToPresentation(await putRes.json());
 
     if (putRes.status !== 404) throw new Error(await readError(putRes));
 
@@ -93,6 +93,8 @@ async function savePresentation(presentation: Presentation): Promise<void> {
     });
 
     if (!postRes.ok) throw new Error(await readError(postRes));
+
+    return rowToPresentation(await postRes.json());
 }
 
 async function deletePresentation(id: string): Promise<void> {

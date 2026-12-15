@@ -7,6 +7,7 @@ import { Workspace } from '@/components/Workspace/Workspace.js';
 import { PreviewOverlay } from '@/components/Preview/PreviewOverlay.js';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { usePdfExport } from '@/hooks/usePdfExport.js';
+import { useAutoSave } from '@/hooks/useAutoSave.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { getPresentation, getPreview } from '@/store/selectors.js';
@@ -23,6 +24,7 @@ function EditorPage() {
   const isPreviewMode = useSelector(getPreview);
   const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
+  const { status: saveStatus } = useAutoSave(presentation);
 
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
@@ -108,6 +110,7 @@ function EditorPage() {
         onUndo={onUndo}
         onRedo={onRedo}
         onExportPdf={() => exportToPdf(presentation)}
+        saveStatus={saveStatus}
       />
       <div className={styles.mainArea}>
         <SlideList />

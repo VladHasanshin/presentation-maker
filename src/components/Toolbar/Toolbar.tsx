@@ -6,7 +6,6 @@ import {
     addTextObject,
     addImageObject
 } from '@/store/slices/presentationSlice.js';
-import { savePresentation } from '@/functions/presentation.js';
 import { Button } from '../UI/Button/Button.js';
 import { TextInput } from '../UI/TextInput/TextInput.js';
 import { createDefaultTextObject, createDefaultImageObject } from '@/functions/objects.js';
@@ -15,17 +14,26 @@ import { useSelector } from 'react-redux';
 import { getPresentation } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
 import { logout } from '@/services/auth.js';
+import type { SaveStatus } from '@/hooks/useAutoSave.js';
+
+const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
+    idle: '',
+    saving: 'Сохранение…',
+    saved: 'Сохранено',
+    error: 'Ошибка сохранения'
+};
 
 interface ToolbarProps {
     canUndo: boolean;
     canRedo: boolean;
+    saveStatus: SaveStatus;
     onPreview: () => void;
     onUndo: () => void;
     onRedo: () => void;
     onExportPdf: () => void
 }
 
-function Toolbar({canUndo, canRedo, onPreview, onUndo, onRedo, onExportPdf}: ToolbarProps) {
+function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExportPdf}: ToolbarProps) {
     const navigate = useNavigate();
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
@@ -35,12 +43,6 @@ function Toolbar({canUndo, canRedo, onPreview, onUndo, onRedo, onExportPdf}: Too
     function handleLogout(): void {
         logout();
         navigate('/login', {replace: true})
-    }
-    
-    function handleSave(): void {
-        if (!presentation) return;
-        const json = savePresentation(presentation);
-        localStorage.setItem('presentation', json);
     }
 
     function handleAddImage(): void {
@@ -116,10 +118,11 @@ function Toolbar({canUndo, canRedo, onPreview, onUndo, onRedo, onExportPdf}: Too
                 text = "Добавить текст" 
                 onClick={handleAddText}
             />
-            <Button
-                text='Сохранить'
-                onClick={handleSave}
-            />
+            <span
+                className={`${styles.saveStatus} ${saveStatus === 'error' ? styles.saveStatusError : ''}`}
+            >
+                {SAVE_STATUS_TEXT[saveStatus]}
+            </span>
             <Button
                 text='Экспорт PDF'
                 onClick={onExportPdf}
