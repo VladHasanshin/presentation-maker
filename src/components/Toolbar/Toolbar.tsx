@@ -45,6 +45,10 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExp
         navigate('/login', {replace: true})
     }
 
+    function handleLeave(): void {
+        navigate('/', {replace: true})
+    }
+
     function handleAddImage(): void {
         if (!activeSlideId) {
             alert('Сначала выберите слайд');
@@ -89,6 +93,10 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExp
     if (!presentation) return null;
     return (
         <div className={styles.toolbar}>
+            <Button
+                text='← К презентациям'
+                onClick={handleLeave}
+            />
             <TextInput
                 type='text'
                 value={presentation.name}
