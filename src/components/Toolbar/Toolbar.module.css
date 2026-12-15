@@ -44,8 +44,13 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
     font-size: var(--font-size-small);
-    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
     white-space: nowrap;
     flex-shrink: 0;
 }
@@ -59,7 +64,8 @@
 }
 
 .saveStatusSaving {
-    color: var(--color-text-secondary);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 
 .saveStatusSaving .saveDot {
@@ -67,10 +73,12 @@
 }
 
 .saveStatusSaved {
+    background: var(--color-success-soft);
     color: var(--color-success);
 }
 
 .saveStatusError {
+    background: var(--color-danger-soft);
     color: var(--color-danger);
 }
 

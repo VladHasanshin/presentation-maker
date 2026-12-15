@@ -81,12 +81,7 @@
 .app input,
 .app select,
 .app textarea {
-    font: inherit;
-    color: inherit;
-}
-
-.app a {
-    color: var(--color-accent);
+    font-family: inherit;
 }
 
 .app :focus-visible {
@@ -97,23 +92,4 @@
 .app ::selection {
     background: var(--color-accent-soft);
     color: var(--color-text);
-}
-
-.app * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-strong) transparent;
-}
-
-.app *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.app *::-webkit-scrollbar-thumb {
-    background: var(--color-border-strong);
-    border-radius: 4px;
-}
-
-.app *::-webkit-scrollbar-track {
-    background: transparent;
 }

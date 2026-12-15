@@ -110,7 +110,7 @@ function SlideList() {
                         >
                             <span className={styles.number}>{index + 1}</span>
                             <div className={styles.thumbnailWrapper}>
-                                <SlidePreview slide={slide} scale={0.15} />
+                                <SlidePreview slide={slide} scale={0.16} />
                             </div>
                         </div>
                     );
