@@ -1,5 +1,5 @@
 import { Button } from '@/components/UI/Button/Button.js';
-import { SlideThumb } from '../SlideThumb/SlideThumb.js';
+import { SlidePreview } from '../SlidePreview/SlidePreview.js';
 import { setActiveSlide, removeSlides, duplicateSlide, moveSlide, addSlide } from '@/store/slices/presentationSlice.js';
 import styles from './SlideList.module.css';
 import { useAppDispatch } from '@/store/hooks.js';
@@ -110,7 +110,7 @@ function SlideList() {
                         >
                             <span className={styles.number}>{index + 1}</span>
                             <div className={styles.thumbnailWrapper}>
-                                <SlideThumb slide={slide} />
+                                <SlidePreview slide={slide} scale={0.15} />
                             </div>
                         </div>
                     );

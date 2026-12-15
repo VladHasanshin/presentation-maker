@@ -80,10 +80,12 @@
 }
 
 .thumbnailWrapper {
+    display: flex;
+    justify-content: center;
     width: 100%;
     border-radius: var(--radius-small);
     overflow: hidden;
-    background: var(--color-surface);
+    background: var(--color-surface-secondary);
 }
 
 .addButton {

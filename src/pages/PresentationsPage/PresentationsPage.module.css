@@ -58,6 +58,15 @@
     color: var(--color-text);
 }
 
+.actionError {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-small);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    font-size: var(--font-size-base);
+}
+
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -70,48 +79,17 @@
 .card {
     display: flex;
     flex-direction: column;
+    gap: var(--space-4);
     min-width: 0;
+    padding: var(--space-4);
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-medium);
-    overflow: hidden;
     transition: border-color 0.15s ease;
 }
 
 .card:hover {
     border-color: var(--color-accent-border);
-}
-
-.cardPreview {
-    display: block;
-    aspect-ratio: 16 / 9;
-    background: var(--color-surface-secondary);
-    border-bottom: var(--border-width) solid var(--color-border);
-    overflow: hidden;
-    text-decoration: none;
-}
-
-.noPreview {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-small);
-}
-
-.cardContent {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-}
-
-.cardInfo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    min-width: 0;
 }
 
 .cardTitle {
@@ -126,11 +104,6 @@
 
 .cardTitle:hover {
     color: var(--color-accent);
-}
-
-.cardDate {
-    font-size: var(--font-size-small);
-    color: var(--color-text-secondary);
 }
 
 .cardActions {
@@ -184,10 +157,8 @@
     background: var(--color-surface);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-medium);
-    overflow: hidden;
 }
 
-.skeletonPreview,
 .skeletonLine,
 .skeletonLineShort {
     background: linear-gradient(
@@ -200,14 +171,10 @@
     animation: shimmer 1.4s ease infinite;
 }
 
-.skeletonPreview {
-    aspect-ratio: 16 / 9;
-}
-
 .skeletonBody {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-3);
     padding: var(--space-4);
 }
 
@@ -218,8 +185,8 @@
 }
 
 .skeletonLineShort {
-    height: 12px;
-    width: 50%;
+    height: 28px;
+    width: 40%;
     border-radius: var(--radius-small);
 }
 

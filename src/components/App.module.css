@@ -1,4 +1,4 @@
-:root {
+.app {
     /* Поверхности */
     --color-bg: #f5f6f8;
     --color-surface: #ffffff;
@@ -60,22 +60,8 @@
     --shadow-menu: 0 4px 14px rgba(25, 35, 50, 0.12);
     --shadow-modal: 0 12px 36px rgba(25, 35, 50, 0.18);
     --shadow-toast: 0 4px 16px rgba(25, 35, 50, 0.14);
-}
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-html,
-body,
-#root {
-    height: 100%;
-}
-
-body {
-    margin: 0;
+    min-height: 100%;
     font-family: var(--font-family);
     font-size: var(--font-size-base);
     line-height: var(--line-height-base);
@@ -85,47 +71,49 @@ body {
     text-rendering: optimizeLegibility;
 }
 
-button,
-input,
-select,
-textarea {
+.app *,
+.app *::before,
+.app *::after {
+    box-sizing: border-box;
+}
+
+.app button,
+.app input,
+.app select,
+.app textarea {
     font: inherit;
     color: inherit;
 }
 
-button {
-    font-family: inherit;
-}
-
-a {
+.app a {
     color: var(--color-accent);
 }
 
-:focus-visible {
+.app :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
 
-::selection {
+.app ::selection {
     background: var(--color-accent-soft);
     color: var(--color-text);
 }
 
-* {
+.app * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-strong) transparent;
 }
 
-*::-webkit-scrollbar {
+.app *::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
-*::-webkit-scrollbar-thumb {
+.app *::-webkit-scrollbar-thumb {
     background: var(--color-border-strong);
     border-radius: 4px;
 }
 
-*::-webkit-scrollbar-track {
+.app *::-webkit-scrollbar-track {
     background: transparent;
 }

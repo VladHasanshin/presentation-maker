@@ -7,7 +7,6 @@ import {
     addImageObject
 } from '@/store/slices/presentationSlice.js';
 import { Button } from '../UI/Button/Button.js';
-import { Dropdown } from '../UI/Dropdown/Dropdown.js';
 import { TextInput } from '../UI/TextInput/TextInput.js';
 import { createDefaultTextObject, createDefaultImageObject } from '@/functions/objects.js';
 import styles from './Toolbar.module.css';
@@ -128,13 +127,8 @@ function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onEx
                     variant="primary"
                     onClick={() => dispatch(addSlide({}))}
                 />
-                <Dropdown
-                    text="Вставить"
-                    items={[
-                        { label: 'Добавить изображение', onClick: handleAddImage },
-                        { label: 'Добавить текст', onClick: handleAddText }
-                    ]}
-                />
+                <Button text="Добавить изображение" onClick={handleAddImage} />
+                <Button text="Добавить текст" onClick={handleAddText} />
             </div>
 
             <span className={styles.spacer} />
@@ -149,13 +143,7 @@ function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onEx
             <div className={styles.group}>
                 <Button text="Экспорт PDF" onClick={onExportPdf} />
                 <Button text="Просмотр" variant="primary" onClick={onPreview} />
-                <Dropdown
-                    text="Аккаунт"
-                    align="right"
-                    items={[
-                        { label: 'Выйти из аккаунта', onClick: handleLogout, danger: true }
-                    ]}
-                />
+                <Button text="Выйти из аккаунта" onClick={handleLogout} />
             </div>
 
             <input

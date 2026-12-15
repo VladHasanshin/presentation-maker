@@ -1,15 +1,15 @@
 import { BrowserRouter, Route, Routes, Navigate } from 'react-router-dom';
-import { ToastProvider } from '@/components/UI/Toast/ToastProvider.js';
 import { ProtectedRoute } from './ProtectedRoute.js';
 import { LoginPage } from '@/pages/LoginPage/LoginPage.js';
 import { RegisterPage } from '@/pages/RegisterPage/RegisterPage.js';
 import { EditorPage } from '@/pages/EditorPage/EditorPage.js';
 import { ViewPage } from '@/pages/ViewPage/ViewPage.js';
 import { PresentationsPage } from '@/pages/PresentationsPage/PresentationsPage.js';
+import styles from './App.module.css';
 
 function App() {
   return (
-    <ToastProvider>
+    <div className={styles.app}>
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -41,7 +41,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </ToastProvider>
+    </div>
   );
 }
 
