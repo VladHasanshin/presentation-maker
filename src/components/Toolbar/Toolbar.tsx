@@ -28,13 +28,12 @@ interface ToolbarProps {
     canRedo: boolean;
     saveStatus: SaveStatus;
     onPreview: () => void;
-    onLeave: () => void;
     onUndo: () => void;
     onRedo: () => void;
     onExportPdf: () => void
 }
 
-function Toolbar({canUndo, canRedo, saveStatus, onPreview, onLeave, onUndo, onRedo, onExportPdf}: ToolbarProps) {
+function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExportPdf}: ToolbarProps) {
     const navigate = useNavigate();
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
@@ -44,6 +43,10 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onLeave, onUndo, onRe
     function handleLogout(): void {
         logout();
         navigate('/login', {replace: true})
+    }
+
+    function handleLeave(): void {
+        navigate('/')
     }
 
     function handleAddImage(): void {
@@ -92,7 +95,7 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onLeave, onUndo, onRe
         <div className={styles.toolbar}>
             <Button
                 text='← К презентациям'
-                onClick={onLeave}
+                onClick={handleLeave}
             />
             <TextInput
                 type='text'
