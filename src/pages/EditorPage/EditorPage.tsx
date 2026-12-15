@@ -13,18 +13,24 @@ import { useAppDispatch } from '@/store/hooks.js';
 import { getPresentation, getPreview } from '@/store/selectors.js';
 import { getPresentation as fetchPresentation } from '@/services/presentation.js';
 import styles from './EditorPage.module.css';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { setPresentation } from '@/store/slices/presentationSlice.js';
 import { createPresentation } from '@/functions/presentation.js'
 
 function EditorPage() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const presentation = useSelector(getPresentation);
   const isPreviewMode = useSelector(getPreview);
   const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
-  const { status: saveStatus } = useAutoSave(presentation);
+  const { status: saveStatus, flush } = useAutoSave(presentation);
+
+  async function handleLeave(): Promise<void> {
+    await flush();
+    navigate('/');
+  }
 
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
@@ -111,6 +117,7 @@ function EditorPage() {
         onRedo={onRedo}
         onExportPdf={() => exportToPdf(presentation)}
         saveStatus={saveStatus}
+        onLeave={handleLeave}
       />
       <div className={styles.mainArea}>
         <SlideList />
