@@ -13,7 +13,6 @@ import styles from './Toolbar.module.css';
 import { useSelector } from 'react-redux';
 import { getPresentation } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
-import { logout } from '@/services/auth.js';
 import type { SaveStatus } from '@/hooks/useAutoSave.js';
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
@@ -46,11 +45,6 @@ function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onEx
     const dispatch = useAppDispatch();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const activeSlideId = presentation?.activeSlide;
-
-    function handleLogout(): void {
-        logout();
-        navigate('/login', { replace: true });
-    }
 
     function handleLeave(): void {
         navigate('/');
@@ -133,17 +127,15 @@ function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onEx
 
             <span className={styles.spacer} />
 
-            {saveStatus !== 'idle' && (
-                <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
-                    <span className={styles.saveDot} />
-                    {SAVE_STATUS_TEXT[saveStatus]}
-                </span>
-            )}
-
             <div className={styles.group}>
                 <Button text="Экспорт PDF" onClick={onExportPdf} />
                 <Button text="Просмотр" variant="primary" onClick={onPreview} />
-                <Button text="Выйти из аккаунта" onClick={handleLogout} />
+                {saveStatus !== 'idle' && (
+                    <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
+                        <span className={styles.saveDot} />
+                        {SAVE_STATUS_TEXT[saveStatus]}
+                    </span>
+                )}
             </div>
 
             <input

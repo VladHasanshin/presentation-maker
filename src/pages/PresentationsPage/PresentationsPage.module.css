@@ -28,6 +28,13 @@
     color: #20242a;
 }
 
+.appActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
 .create {
     display: inline-flex;
     align-items: center;
@@ -143,5 +150,18 @@
     .content {
         padding-left: 16px;
         padding-right: 16px;
+    }
+
+    .appHeader {
+        height: auto;
+        min-height: 64px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .appActions {
+        width: 100%;
+        justify-content: flex-end;
     }
 }
