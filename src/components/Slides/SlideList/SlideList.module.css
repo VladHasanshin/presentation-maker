@@ -4,54 +4,54 @@
     width: 192px;
     flex-shrink: 0;
     min-height: 0;
-    padding: var(--space-3);
-    background: var(--color-surface);
-    border-right: var(--border-width) solid var(--color-border);
+    padding: 12px;
+    background: #ffffff;
+    border-right: 1px solid #e1e5ea;
 }
 
 .list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 12px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     padding: 2px;
     margin: -2px;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-border-strong) transparent;
+    scrollbar-color: #cbd1d9 transparent;
 }
 
 .item {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-1);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-medium);
-    background: var(--color-surface);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #e1e5ea;
+    border-radius: 8px;
+    background: #ffffff;
     cursor: pointer;
     flex-shrink: 0;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .item:hover {
-    border-color: var(--color-border-strong);
-    background: var(--color-surface-secondary);
+    border-color: #cbd1d9;
+    background: #f8f9fb;
 }
 
 .activeItem {
-    border: 2px solid var(--color-accent);
-    background: var(--color-accent-soft);
+    border: 2px solid #356ae6;
+    background: #edf3ff;
 }
 
 .selectedItem {
-    background: var(--color-accent-soft);
+    background: #edf3ff;
 }
 
 .selectedItem:not(.activeItem) {
-    border-color: var(--color-accent-border);
+    border-color: #a9c3ff;
 }
 
 .draggingItem {
@@ -59,7 +59,7 @@
 }
 
 .dropTarget {
-    box-shadow: 0 -3px 0 0 var(--color-accent);
+    box-shadow: 0 -3px 0 0 #356ae6;
 }
 
 .number {
@@ -73,11 +73,11 @@
     min-width: 20px;
     height: 20px;
     padding: 0 5px;
-    border-radius: var(--radius-small);
+    border-radius: 6px;
     background: rgba(32, 36, 42, 0.72);
-    color: var(--color-text-inverse);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-medium);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1;
 }
 
@@ -85,13 +85,13 @@
     display: flex;
     justify-content: center;
     width: 100%;
-    border-radius: var(--radius-small);
+    border-radius: 6px;
     overflow: hidden;
-    background: var(--color-surface-secondary);
+    background: #f8f9fb;
 }
 
 .addButton {
-    margin-top: var(--space-3);
+    margin-top: 12px;
     width: 100%;
 }
 
@@ -101,35 +101,35 @@
     display: flex;
     flex-direction: column;
     min-width: 180px;
-    padding: var(--space-1);
-    background: var(--color-surface);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-medium);
-    box-shadow: var(--shadow-menu);
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #e1e5ea;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(25, 35, 50, 0.12);
 }
 
 .contextMenuItem {
     display: block;
     width: 100%;
     height: 36px;
-    padding: 0 var(--space-3);
+    padding: 0 12px;
     border: none;
-    border-radius: var(--radius-small);
+    border-radius: 6px;
     background: none;
-    color: var(--color-text);
-    font-size: var(--font-size-base);
+    color: #20242a;
+    font-size: 14px;
     text-align: left;
     cursor: pointer;
 }
 
 .contextMenuItem:hover {
-    background: var(--color-surface-hover);
+    background: #f0f2f5;
 }
 
 .contextMenuItemDanger {
-    color: var(--color-danger);
+    color: #d64545;
 }
 
 .contextMenuItemDanger:hover {
-    background: var(--color-danger-soft);
+    background: #fff0f0;
 }

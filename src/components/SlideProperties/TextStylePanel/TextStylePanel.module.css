@@ -1,26 +1,26 @@
 .field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #626b76;
 }
 
 .field select {
     width: 100%;
     height: 40px;
-    padding: 0 var(--space-2);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-small);
-    background: var(--color-surface);
-    color: var(--color-text);
-    font-size: var(--font-size-base);
+    padding: 0 8px;
+    border: 1px solid #e1e5ea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #20242a;
+    font-size: 14px;
     cursor: pointer;
     outline: none;
 }
 
 .field select:focus {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-accent-soft);
+    border-color: #356ae6;
+    box-shadow: 0 0 0 3px #edf3ff;
 }

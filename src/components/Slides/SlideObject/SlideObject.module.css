@@ -24,7 +24,7 @@
   position: absolute;
   box-sizing: border-box;
   padding: 0;
-  border: 1px solid var(--color-accent);
+  border: 1px solid #356ae6;
   border-radius: 0;
   outline: none;
   resize: none;
@@ -40,14 +40,14 @@
   bottom: -4px;
   width: 8px;
   height: 8px;
-  background-color: var(--color-surface);
-  border: 1.5px solid var(--color-accent);
+  background-color: #ffffff;
+  border: 1.5px solid #356ae6;
   border-radius: 2px;
   cursor: nwse-resize;
   z-index: 10;
 }
 
 .active {
-  outline: 1.5px solid var(--color-accent);
+  outline: 1.5px solid #356ae6;
   cursor: grab;
 }

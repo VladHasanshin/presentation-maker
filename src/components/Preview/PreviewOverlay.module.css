@@ -4,33 +4,33 @@
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    background: var(--color-canvas);
-    color: var(--color-text);
+    background: #eceff2;
+    color: #20242a;
 }
 
 .top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: 16px;
     height: 56px;
-    padding: 0 var(--space-4);
-    background: var(--color-surface);
-    border-bottom: var(--border-width) solid var(--color-border);
+    padding: 0 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #e1e5ea;
     flex-shrink: 0;
 }
 
 .nav {
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: 16px;
 }
 
 .counter {
     min-width: 60px;
     text-align: center;
-    font-size: var(--font-size-base);
-    color: var(--color-text-secondary);
+    font-size: 14px;
+    color: #626b76;
 }
 
 .stage {
@@ -39,6 +39,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-5);
+    padding: 24px;
     overflow: hidden;
 }
