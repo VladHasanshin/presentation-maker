@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import './styles/fonts.css';
+import './styles/global.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './components/App.js';
 import { createTestPresentation } from './data.js';

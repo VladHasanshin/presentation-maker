@@ -1,5 +1,6 @@
-import { SlidePreview } from '../SlidePreview/SlidePreview.js';
-import { setActiveSlide, removeSlides, duplicateSlide, moveSlide } from '@/store/slices/presentationSlice.js';
+import { Button } from '@/components/UI/Button/Button.js';
+import { SlideThumb } from '../SlideThumb/SlideThumb.js';
+import { setActiveSlide, removeSlides, duplicateSlide, moveSlide, addSlide } from '@/store/slices/presentationSlice.js';
 import styles from './SlideList.module.css';
 import { useAppDispatch } from '@/store/hooks.js';
 import { useSelector } from 'react-redux';
@@ -9,9 +10,10 @@ import { useEffect, useState } from 'react';
 function SlideList() {
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
-    const [contextMenu, setContextMenu] = useState<{ x: number, y: number, slideId: string } | null>(null);
+    const [contextMenu, setContextMenu] = useState<{ x: number; y: number; slideId: string } | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [draggedId, setDraggedId] = useState<string | null>(null);
+    const [dropIndex, setDropIndex] = useState<number | null>(null);
 
     function handleSelect(e: React.MouseEvent, slideId: string): void {
         if (e.ctrlKey) {
@@ -28,7 +30,7 @@ function SlideList() {
 
     function handleDuplicate(): void {
         if (!contextMenu) return;
-        dispatch(duplicateSlide({ slideId: contextMenu.slideId}));
+        dispatch(duplicateSlide({ slideId: contextMenu.slideId }));
         setContextMenu(null);
     }
 
@@ -44,7 +46,7 @@ function SlideList() {
 
     function handleContextMenu(event: React.MouseEvent, slideId: string): void {
         event.preventDefault();
-        setContextMenu({ x: event.clientX, y: event.clientY, slideId })
+        setContextMenu({ x: event.clientX, y: event.clientY, slideId });
     }
 
     useEffect(() => {
@@ -57,59 +59,89 @@ function SlideList() {
         function handleKey(e: KeyboardEvent) {
             if (e.key === 'Escape') close();
         }
-        
+
         window.addEventListener('click', close);
         window.addEventListener('keydown', handleKey);
         return () => {
             window.removeEventListener('click', close);
-            window.removeEventListener('keydown', handleKey)
-        }
-    }, [contextMenu])
+            window.removeEventListener('keydown', handleKey);
+        };
+    }, [contextMenu]);
 
     if (!presentation) return null;
+
     return (
-        <div className={styles.list}>
-            {presentation.slides.map((slide, index) => {
-                const isActive = slide.id === presentation.activeSlide;
-                return (
-                    <div
-                        key={slide.id}
-                        className={`${styles.item} ${isActive ? styles.activeItem : ''} ${selectedIds.includes(slide.id) ? styles.selectedItem : ''}`}
-                        onClick={(e) => handleSelect(e, slide.id)}
-                        onContextMenu={((e) => handleContextMenu(e, slide.id))}
-                        draggable
-                        onDragStart={() => setDraggedId(slide.id)}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={() => {
-                            if (!draggedId) return;
-                            dispatch(moveSlide({slideId: draggedId, newIndex: index}))
-                            setDraggedId(null);
-                        }}
-                    >
-                        <div className={styles.thumbnailWrapper}>
-                            <SlidePreview slide={slide} scale={0.15} />
+        <aside className={styles.sidebar}>
+            <div className={styles.list}>
+                {presentation.slides.map((slide, index) => {
+                    const isActive = slide.id === presentation.activeSlide;
+                    const isSelected = selectedIds.includes(slide.id);
+                    const isDragging = draggedId === slide.id;
+                    const isDropTarget = draggedId !== null && dropIndex === index && !isDragging;
+
+                    return (
+                        <div
+                            key={slide.id}
+                            className={[
+                                styles.item,
+                                isActive ? styles.activeItem : '',
+                                isSelected ? styles.selectedItem : '',
+                                isDragging ? styles.draggingItem : '',
+                                isDropTarget ? styles.dropTarget : ''
+                            ].join(' ')}
+                            onClick={(e) => handleSelect(e, slide.id)}
+                            onContextMenu={(e) => handleContextMenu(e, slide.id)}
+                            draggable
+                            onDragStart={() => setDraggedId(slide.id)}
+                            onDragEnd={() => {
+                                setDraggedId(null);
+                                setDropIndex(null);
+                            }}
+                            onDragOver={(e) => {
+                                e.preventDefault();
+                                setDropIndex(index);
+                            }}
+                            onDrop={() => {
+                                if (!draggedId) return;
+                                dispatch(moveSlide({ slideId: draggedId, newIndex: index }));
+                                setDraggedId(null);
+                                setDropIndex(null);
+                            }}
+                        >
+                            <span className={styles.number}>{index + 1}</span>
+                            <div className={styles.thumbnailWrapper}>
+                                <SlideThumb slide={slide} />
+                            </div>
                         </div>
-                    </div>
-                );
-            })}
+                    );
+                })}
+            </div>
+
+            <Button
+                text="+ Добавить слайд"
+                className={styles.addButton}
+                onClick={() => dispatch(addSlide({}))}
+            />
+
             {contextMenu && (
                 <div
                     className={styles.contextMenu}
                     style={{ left: contextMenu.x, top: contextMenu.y }}
+                    onClick={(e) => e.stopPropagation()}
                 >
                     <button className={styles.contextMenuItem} onClick={handleDuplicate}>
-                        Дублировать слайд
+                        Дублировать
                     </button>
-                    <button className={styles.contextMenuItem} onClick={handleRemove}>
-                        Удалить слайд
+                    <button
+                        className={`${styles.contextMenuItem} ${styles.contextMenuItemDanger}`}
+                        onClick={handleRemove}
+                    >
+                        Удалить
                     </button>
                 </div>
             )}
-        </div>
-    )
-
+        </aside>
+    );
 }
 
-export {
-    SlideList
-}
+export { SlideList };

@@ -70,6 +70,7 @@ function LoginPage() {
             type='email'
             value={email}
             placeholder='name@example.com'
+            error={Boolean(error.email)}
             onChange={(value) => setEmail(value)}
           />
           {error.email && <span className={styles.error}>{error.email}</span>}
@@ -81,6 +82,7 @@ function LoginPage() {
             type='password'
             value={password}
             placeholder='********'
+            error={Boolean(error.password)}
             onChange={(value) => setPassword(value)}
           />
           {error.password && <span className={styles.error}>{error.password}</span>}
@@ -88,6 +90,7 @@ function LoginPage() {
 
         <Button
           type='submit'
+          variant='primary'
           text={loading ? "Загрузка..." : "Войти"}
           disabled={loading}
         />

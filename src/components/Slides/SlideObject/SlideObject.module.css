@@ -24,27 +24,30 @@
   position: absolute;
   box-sizing: border-box;
   padding: 0;
-  border: 1px solid #2563eb;
+  border: 1px solid var(--color-accent);
+  border-radius: 0;
   outline: none;
   resize: none;
   line-height: 1.2;
   cursor: text;
+  background: transparent;
+  box-shadow: none;
 }
 
 .resizeHandle {
   position: absolute;
-  right: -4.5px;
-  bottom: -4.5px;
+  right: -4px;
+  bottom: -4px;
   width: 8px;
   height: 8px;
-  background-color: #000000;
-  border: 1px solid #727272;
-  border-radius: 10px;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 2px;
   cursor: nwse-resize;
   z-index: 10;
 }
 
 .active {
-  outline: 1px solid #ababab;
+  outline: 1.5px solid var(--color-accent);
   cursor: grab;
 }

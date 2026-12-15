@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import styles from './TextInput.module.css'
+import styles from './TextInput.module.css';
 
-// Не сохраняется размер текстового обьекта при изменении текста.
 interface TextInputProps {
     value: string;
     placeholder?: string;
@@ -9,11 +8,22 @@ interface TextInputProps {
     className?: string;
     style?: React.CSSProperties;
     autoFocus?: boolean;
+    error?: boolean;
     onChange?: (value: string) => void;
     onBlur?: () => void;
 }
 
-function TextInput({value, placeholder, type, className, style, autoFocus = false, onChange, onBlur}: TextInputProps) {
+function TextInput({
+    value,
+    placeholder,
+    type,
+    className,
+    style,
+    autoFocus = false,
+    error = false,
+    onChange,
+    onBlur
+}: TextInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
@@ -24,34 +34,35 @@ function TextInput({value, placeholder, type, className, style, autoFocus = fals
         el.style.height = `${el.scrollHeight}px`;
     }, [value, type]);
 
+    const classes = `${styles.input} ${error ? styles.inputError : ''} ${className ?? ''}`;
+
     if (type === 'textarea') {
         return (
             <textarea
                 ref={textareaRef}
-                className={`${styles.input} ${className ?? ''}`}
+                className={classes}
                 value={value}
                 placeholder={placeholder}
                 onChange={(e) => onChange?.(e.target.value)}
                 onBlur={onBlur}
                 style={style}
                 autoFocus={autoFocus}
-            />    
+            />
         );
     }
 
     return (
         <input
             type={type}
-            className={`${styles.input} ${className ?? ''}`}
+            className={classes}
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange?.(e.target.value)}
             onBlur={onBlur}
             style={style}
+            autoFocus={autoFocus}
         />
     );
 }
 
-export {
-    TextInput
-}
+export { TextInput };

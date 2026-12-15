@@ -6,7 +6,8 @@ const API_BASE = 'http://localhost:3000/api';
 interface PresentationRow {
     id: string;
     name: string;
-    data: string
+    data: string;
+    updated_at?: string;
 }
 
 function authHeaders(json = false): Record<string, string> {
@@ -31,7 +32,8 @@ function rowToPresentation(row: PresentationRow): Presentation {
     const result = PresentationSchema.safeParse({
         ...data,
         id: row.id,
-        name: row.name
+        name: row.name,
+        updatedAt: row.updated_at
     })
 
     if (!result.success) throw new Error(`Некорректные данные презентации: ${result.error.issues[0]?.message}`);

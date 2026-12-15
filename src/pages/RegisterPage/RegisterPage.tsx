@@ -74,6 +74,7 @@ function RegisterPage() {
             type='email'
             value={email}
             placeholder='name@example.com'
+            error={Boolean(error.email)}
             onChange={(value) => setEmail(value)}
           />
           {error.email && <span className={styles.error}>{error.email}</span>}
@@ -85,6 +86,7 @@ function RegisterPage() {
             type='password'
             value={password}
             placeholder='********'
+            error={Boolean(error.password)}
             onChange={(value) => setPassword(value)}
           />
           {error.password && <span className={styles.error}>{error.password}</span>}
@@ -96,6 +98,7 @@ function RegisterPage() {
             type='password'
             value={passwordConfirm}
             placeholder='********'
+            error={Boolean(error.passwordConfirm)}
             onChange={(value) => setPasswordConfirm(value)}
           />
           {error.passwordConfirm && <span className={styles.error}>{error.passwordConfirm}</span>}
@@ -103,6 +106,7 @@ function RegisterPage() {
 
         <Button
           type='submit'
+          variant='primary'
           text={loading ? "Загрузка..." : "Зарегистрироваться"}
           disabled={loading}
         />

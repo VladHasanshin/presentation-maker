@@ -3,28 +3,28 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
-    background: #f8f9fa;
+    padding: var(--space-5);
+    background: var(--color-bg);
 }
 
 .registerForm {
     width: 100%;
-    max-width: 420px;
+    max-width: 400px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 32px;
-    background: #ffffff;
-    border: 1px solid #dadce0;
-    border-radius: 16px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-medium);
 }
 
 .registerForm h1 {
-    margin: 0 0 4px;
-    font-size: 24px;
-    font-weight: 500;
-    color: #202124;
+    margin: 0;
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    color: var(--color-text);
 }
 
 .registerEmail,
@@ -32,64 +32,43 @@
 .registerPasswordConfirm {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    font-size: 13px;
-    color: #3c4043;
-}
-
-.registerEmail input,
-.registerPassword input,
-.registerPasswordConfirm input {
-    width: 100%;
-    padding: 10px 12px;
-    font-size: 14px;
+    gap: var(--space-1);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
 }
 
 .registerForm button {
     width: 100%;
-    padding: 10px 14px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #ffffff;
-    background: #1a73e8;
-}
-
-.registerForm button:not(:disabled):hover {
-    background: #1765cc;
-}
-
-.registerForm button:disabled {
-    color: #ffffff;
-    background: #9aa0a6;
 }
 
 .error {
     margin: 0;
-    color: #d93025;
-    font-size: 12px;
+    color: var(--color-danger);
+    font-size: var(--font-size-small);
     line-height: 1.4;
 }
 
 .serverError {
     margin: 0;
-    padding: 10px 12px;
-    border-radius: 8px;
-    background: #fce8e6;
-    color: #c5221f;
-    font-size: 13px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-small);
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    font-size: var(--font-size-base);
     line-height: 1.4;
 }
 
 .registerForm > p {
-    margin: 4px 0 0;
+    margin: 0;
     text-align: center;
-    font-size: 14px;
-    color: #5f6368;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
 }
 
 .registerForm a {
-    color: #1a73e8;
-    font-weight: 500;
+    color: var(--color-accent);
+    font-weight: var(--font-weight-medium);
     text-decoration: none;
 }
 
@@ -99,6 +78,6 @@
 
 @media screen and (max-width: 480px) {
     .registerForm {
-        padding: 24px;
+        padding: var(--space-5);
     }
 }

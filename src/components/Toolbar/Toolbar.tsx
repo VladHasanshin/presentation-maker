@@ -7,9 +7,10 @@ import {
     addImageObject
 } from '@/store/slices/presentationSlice.js';
 import { Button } from '../UI/Button/Button.js';
+import { Dropdown } from '../UI/Dropdown/Dropdown.js';
 import { TextInput } from '../UI/TextInput/TextInput.js';
 import { createDefaultTextObject, createDefaultImageObject } from '@/functions/objects.js';
-import styles from './Toolbar.module.css'
+import styles from './Toolbar.module.css';
 import { useSelector } from 'react-redux';
 import { getPresentation } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
@@ -23,6 +24,13 @@ const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
     error: 'Ошибка сохранения'
 };
 
+const SAVE_STATUS_CLASS: Record<SaveStatus, string> = {
+    idle: '',
+    saving: styles.saveStatusSaving,
+    saved: styles.saveStatusSaved,
+    error: styles.saveStatusError
+};
+
 interface ToolbarProps {
     canUndo: boolean;
     canRedo: boolean;
@@ -30,10 +38,10 @@ interface ToolbarProps {
     onPreview: () => void;
     onUndo: () => void;
     onRedo: () => void;
-    onExportPdf: () => void
+    onExportPdf: () => void;
 }
 
-function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExportPdf}: ToolbarProps) {
+function Toolbar({ canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExportPdf }: ToolbarProps) {
     const navigate = useNavigate();
     const presentation = useSelector(getPresentation);
     const dispatch = useAppDispatch();
@@ -42,11 +50,11 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExp
 
     function handleLogout(): void {
         logout();
-        navigate('/login', {replace: true})
+        navigate('/login', { replace: true });
     }
 
     function handleLeave(): void {
-        navigate('/')
+        navigate('/');
     }
 
     function handleAddImage(): void {
@@ -64,11 +72,11 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExp
         }
         dispatch(addTextObject(createDefaultTextObject()));
     }
-    
+
     const handleFileChange = useCallback((e: ChangeEvent<HTMLInputElement>): void => {
         const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
         const file = e.target.files?.[0];
-        
+
         if (!file || !activeSlideId) {
             return;
         }
@@ -84,76 +92,81 @@ function Toolbar({canUndo, canRedo, saveStatus, onPreview, onUndo, onRedo, onExp
             if (typeof reader.result === 'string') {
                 dispatch(addImageObject(createDefaultImageObject(reader.result)));
             }
-        }
+        };
         reader.readAsDataURL(file);
 
         e.target.value = '';
-    }, [activeSlideId])
+    }, [activeSlideId, dispatch]);
 
     if (!presentation) return null;
+
     return (
         <div className={styles.toolbar}>
-            <Button
-                text='← К презентациям'
-                onClick={handleLeave}
-            />
-            <TextInput
-                type='text'
-                value={presentation.name}
-                placeholder='Презентация'
-                onChange={(name) => dispatch(updatePresentationName(name))}
-                style={{ maxWidth: 180, minWidth: 100 }}
-            />
-            <Button
-                text='↩ Отменить'
-                onClick={onUndo}
-                disabled={!canUndo}
-            />
-            <Button
-                text='↪ Повторить'
-                onClick={onRedo}
-                disabled={!canRedo}
-            />
-            <Button
-                text='Добавить слайд'
-                onClick={() => dispatch(addSlide({}))}
-            />
-            <Button
-                text='Добавить изображение'
-                onClick={handleAddImage}
-            />
-            <Button 
-                text = "Добавить текст" 
-                onClick={handleAddText}
-            />
-            <span
-                className={`${styles.saveStatus} ${saveStatus === 'error' ? styles.saveStatusError : ''}`}
-            >
-                {SAVE_STATUS_TEXT[saveStatus]}
-            </span>
-            <Button
-                text='Экспорт PDF'
-                onClick={onExportPdf}
-            />
-            <Button
-                text='Просмотр'
-                onClick={onPreview}
-            />
-            <Button
-                text='Выйти из аккаунта'
-                onClick={handleLogout}
-            />
-            <input 
-                type="file" 
+            <div className={styles.group}>
+                <Button text="← К презентациям" variant="ghost" onClick={handleLeave} />
+                <TextInput
+                    type="text"
+                    value={presentation.name}
+                    placeholder="Презентация"
+                    className={styles.titleInput}
+                    onChange={(name) => dispatch(updatePresentationName(name))}
+                />
+            </div>
+
+            <span className={styles.divider} />
+
+            <div className={styles.group}>
+                <Button text="Отменить" variant="ghost" onClick={onUndo} disabled={!canUndo} />
+                <Button text="Повторить" variant="ghost" onClick={onRedo} disabled={!canRedo} />
+            </div>
+
+            <span className={styles.divider} />
+
+            <div className={styles.group}>
+                <Button
+                    text="Добавить слайд"
+                    variant="primary"
+                    onClick={() => dispatch(addSlide({}))}
+                />
+                <Dropdown
+                    text="Вставить"
+                    items={[
+                        { label: 'Добавить изображение', onClick: handleAddImage },
+                        { label: 'Добавить текст', onClick: handleAddText }
+                    ]}
+                />
+            </div>
+
+            <span className={styles.spacer} />
+
+            {saveStatus !== 'idle' && (
+                <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
+                    <span className={styles.saveDot} />
+                    {SAVE_STATUS_TEXT[saveStatus]}
+                </span>
+            )}
+
+            <div className={styles.group}>
+                <Button text="Экспорт PDF" onClick={onExportPdf} />
+                <Button text="Просмотр" variant="primary" onClick={onPreview} />
+                <Dropdown
+                    text="Аккаунт"
+                    align="right"
+                    items={[
+                        { label: 'Выйти из аккаунта', onClick: handleLogout, danger: true }
+                    ]}
+                />
+            </div>
+
+            <input
+                type="file"
                 ref={fileInputRef}
-                accept='image/*'
+                accept="image/*"
                 className={styles.hidden}
                 onChange={handleFileChange}
             />
         </div>
-    )
+    );
 }
 
-export {
-    Toolbar
-}
+export { Toolbar };

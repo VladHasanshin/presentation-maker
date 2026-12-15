@@ -1,7 +1,7 @@
 .panel {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-3);
 }
 
 .panel > * {
@@ -10,10 +10,10 @@
 }
 
 .panel h3 {
-    margin: 12px 0  0;
-    font-size: 14px;
-    font-weight: 600;
-    color: #374151;
+    margin: var(--space-4) 0 0;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
 }
 
 .panel h3:first-child {
@@ -21,11 +21,24 @@
 }
 
 .panel select {
-    padding: 6px 8px;
-    border: 1px solid #cccccc;
-    border-radius: 10px;
-    font-size: 14px;
-    background: #ffffff;
+    width: 100%;
+    height: 40px;
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-small);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
     cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.panel select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.panel button {
     width: 100%;
 }

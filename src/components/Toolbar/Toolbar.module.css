@@ -1,51 +1,100 @@
 .toolbar {
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
-    background: #f3f4f6;
-    border-bottom: 1px solid #dddddd;
-    border-radius: 10px;
-    min-height: 45px;
+    gap: var(--space-2);
+    height: 56px;
+    padding: 0 var(--space-4);
+    background: var(--color-surface);
+    border-bottom: var(--border-width) solid var(--color-border);
     overflow-x: auto;
-    scrollbar-width: thin;
+    overflow-y: hidden;
+    flex-shrink: 0;
+    scrollbar-width: none;
 }
 
 .toolbar::-webkit-scrollbar {
-    height: 4px;
+    display: none;
 }
 
-.toolbar::-webkit-scrollbar-thumb {
-    background: #ccc;
-    border-radius: 2px;
+.group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.titleInput {
+    width: 180px;
+    height: 36px;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background: var(--color-border);
+    flex-shrink: 0;
+}
+
+.spacer {
+    flex: 1;
+    min-width: var(--space-2);
+}
+
+.saveStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.saveDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.saveStatusSaving {
+    color: var(--color-text-secondary);
+}
+
+.saveStatusSaving .saveDot {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.saveStatusSaved {
+    color: var(--color-success);
+}
+
+.saveStatusError {
+    color: var(--color-danger);
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
 }
 
 .hidden {
     display: none;
 }
 
-.saveStatus {
-    margin-left: auto;
-    font-size: 13px;
-    color: #6b7280;
-    white-space: nowrap;
-}
-
-.saveStatusError {
-    color: #dc2626;
-}
-
-@media screen and (min-width: 768px) {
+@media screen and (max-width: 1279px) {
     .toolbar {
-        gap: 8px;
-        padding: 8px 12px;
-        min-height: 55px;
+        gap: 6px;
+        padding: 0 var(--space-3);
     }
-}
 
-@media screen and (min-width: 1200px) {
-    .toolbar {
-        overflow-x: visible;
+    .titleInput {
+        width: 140px;
     }
 }
