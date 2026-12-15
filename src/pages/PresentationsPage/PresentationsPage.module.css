@@ -1,3 +1,9 @@
+.state {
+    padding: 16px 32px;
+    font-size: 15px;
+    color: #5f6368;
+}
+
 .page {
     min-height: 100vh;
     display: flex;
@@ -58,7 +64,7 @@
     color: #20242a;
 }
 
-.actionError {
+.error {
     margin: 0 0 16px;
     padding: 8px 12px;
     border-radius: 6px;
@@ -130,73 +136,6 @@
 
 .view:hover {
     background: #f0f2f5;
-}
-
-.stateBlock {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 48px 16px;
-    text-align: center;
-}
-
-.stateBlock h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.25;
-}
-
-.stateBlock p {
-    margin: 0 0 12px;
-    color: #626b76;
-}
-
-.skeletonCard {
-    background: #ffffff;
-    border: 1px solid #e1e5ea;
-    border-radius: 8px;
-}
-
-.skeletonLine,
-.skeletonLineShort {
-    background: linear-gradient(
-        90deg,
-        #f0f2f5 25%,
-        #f8f9fb 37%,
-        #f0f2f5 63%
-    );
-    background-size: 400% 100%;
-    animation: shimmer 1.4s ease infinite;
-}
-
-.skeletonBody {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-}
-
-.skeletonLine {
-    height: 16px;
-    width: 75%;
-    border-radius: 6px;
-}
-
-.skeletonLineShort {
-    height: 28px;
-    width: 40%;
-    border-radius: 6px;
-}
-
-@keyframes shimmer {
-    0% {
-        background-position: 100% 50%;
-    }
-    100% {
-        background-position: 0 50%;
-    }
 }
 
 @media screen and (max-width: 600px) {

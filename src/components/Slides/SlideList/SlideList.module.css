@@ -54,14 +54,6 @@
     border-color: #a9c3ff;
 }
 
-.draggingItem {
-    opacity: 0.5;
-}
-
-.dropTarget {
-    box-shadow: 0 -3px 0 0 #356ae6;
-}
-
 .number {
     position: absolute;
     top: 8px;
@@ -88,11 +80,6 @@
     border-radius: 6px;
     overflow: hidden;
     background: #f8f9fb;
-}
-
-.addButton {
-    margin-top: 12px;
-    width: 100%;
 }
 
 .contextMenu {

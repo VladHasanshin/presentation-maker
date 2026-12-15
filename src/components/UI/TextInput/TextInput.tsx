@@ -60,7 +60,6 @@ function TextInput({
             onChange={(e) => onChange?.(e.target.value)}
             onBlur={onBlur}
             style={style}
-            autoFocus={autoFocus}
         />
     );
 }
