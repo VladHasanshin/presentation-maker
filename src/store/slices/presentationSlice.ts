@@ -37,11 +37,13 @@ import {
 } from '../../functions/presentation.js';
 
 export interface PresentationState {
-    presentation: Presentation | null
+    presentation: Presentation | null;
+    version: number | null;
 }
 
 const initialState: PresentationState = {
-    presentation: null
+    presentation: null,
+    version: null
 }
 
 type SlideTransform = (slide: Slide) => Slide;
@@ -60,6 +62,9 @@ const presentationSlice = createSlice({
     reducers: {
         setPresentation: (state, action: PayloadAction<Presentation>) => {
             state.presentation = action.payload;
+        },
+        setVersion: (state, action: PayloadAction<number | null>) => {
+            state.version = action.payload;
         },
         setActiveSlide: (state, action: PayloadAction<string>) => {
             if (!state.presentation) return;
@@ -123,6 +128,7 @@ const presentationSlice = createSlice({
 
 export const {
   setPresentation,
+  setVersion,
   setActiveSlide,
   updatePresentationName,
   addSlide,

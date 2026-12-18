@@ -18,7 +18,7 @@ const app = Fastify({ logger: true });
 // CORS — разрешает запросы с фронтенда (localhost:5173)
 await app.register(cors, {
   origin: true,
-  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
 });
 
 // Helmet — защитные HTTP-заголовки

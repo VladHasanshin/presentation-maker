@@ -11,7 +11,7 @@ import { TextInput } from '../UI/TextInput/TextInput.js';
 import { createDefaultTextObject, createDefaultImageObject } from '@/functions/objects.js';
 import styles from './Toolbar.module.css';
 import { useSelector } from 'react-redux';
-import { getPresentation } from '@/store/selectors.js';
+import { getActiveSlideId, getHasPresentation, getPresentationName } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
@@ -21,14 +21,16 @@ const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
     idle: '',
     saving: 'Сохранение…',
     saved: 'Сохранено',
-    error: 'Ошибка сохранения'
+    error: 'Ошибка сохранения',
+    conflict: 'Конфликт сохранения'
 };
 
 const SAVE_STATUS_CLASS: Record<SaveStatus, string> = {
     idle: '',
     saving: styles.saveStatusSaving,
     saved: styles.saveStatusSaved,
-    error: styles.saveStatusError
+    error: styles.saveStatusError,
+    conflict: styles.saveStatusError
 };
 
 interface ToolbarProps {
@@ -38,11 +40,12 @@ interface ToolbarProps {
 
 function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
     const navigate = useNavigate();
-    const presentation = useSelector(getPresentation);
+    const hasPresentation = useSelector(getHasPresentation);
+    const name = useSelector(getPresentationName);
+    const activeSlideId = useSelector(getActiveSlideId);
     const dispatch = useAppDispatch();
     const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const activeSlideId = presentation?.activeSlide;
 
     function handleLeave(): void {
         navigate('/');
@@ -89,7 +92,7 @@ function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
         e.target.value = '';
     }, [activeSlideId, dispatch]);
 
-    if (!presentation) return null;
+    if (!hasPresentation) return null;
 
     return (
         <div className={styles.toolbar}>
@@ -97,7 +100,7 @@ function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
                 <Button text="← К презентациям" variant="ghost" onClick={handleLeave} />
                 <TextInput
                     type="text"
-                    value={presentation.name}
+                    value={name}
                     placeholder="Презентация"
                     className={styles.titleInput}
                     onChange={(name) => dispatch(updatePresentationName(name))}

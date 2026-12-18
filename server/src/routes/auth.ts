@@ -8,15 +8,13 @@ import { config } from '../config.js';
 const SECRET = config.jwtSecret;
 const SALT_ROUNDS = 10;
 const TOKEN_EXPIRES = '7d';
+const PASSWORD_PATTERN = /^[\x21-\x7E]+$/;
 
 export default async function authRoutes(app: FastifyInstance): Promise<void> {
   // --- Регистрация ---
   app.post('/register', async (request, reply) => {
     // Парсим тело запроса
-    const body = request.body as
-      | { email?: string; password?: string }
-      | undefined;
-
+    const body = request.body as { email?: string; password?: string } | undefined;
     const email = body?.email;
     const password = body?.password;
 
@@ -30,6 +28,11 @@ export default async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply
         .status(400)
         .send({ error: 'Password must be at least 6 characters' });
+    }
+    if (!PASSWORD_PATTERN.test(password)) {
+      return reply
+        .status(400)
+        .send({ error: 'Password may contain only English letters, digits and symbols without spaces' });
     }
 
     // Проверяем, не занят ли email
@@ -59,10 +62,7 @@ export default async function authRoutes(app: FastifyInstance): Promise<void> {
 
   // --- Логин ---
   app.post('/login', async (request, reply) => {
-    const body = request.body as
-      | { email?: string; password?: string }
-      | undefined;
-
+    const body = request.body as { email?: string; password?: string } | undefined;
     const email = body?.email;
     const password = body?.password;
 
@@ -89,7 +89,7 @@ export default async function authRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // Генерируем токен
-    const token = jwt.sign({ id: user.id, email: user.email }, SECRET,{ expiresIn: TOKEN_EXPIRES });
+    const token = jwt.sign({ id: user.id, email: user.email }, SECRET, { expiresIn: TOKEN_EXPIRES });
 
     return {
       token,

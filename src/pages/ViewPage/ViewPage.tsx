@@ -15,7 +15,7 @@ function ViewPage() {
         if (!id) return;
 
         getPresentation(id)
-            .then(setPresentation)
+            .then((loaded) => setPresentation(loaded.presentation))
             .catch((e: Error) => setError(e.message));
     }, [id]);
 

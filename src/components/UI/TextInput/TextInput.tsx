@@ -13,17 +13,7 @@ interface TextInputProps {
     onBlur?: () => void;
 }
 
-function TextInput({
-    value,
-    placeholder,
-    type,
-    className,
-    style,
-    autoFocus = false,
-    error = false,
-    onChange,
-    onBlur
-}: TextInputProps) {
+function TextInput({ value, placeholder, type, className, style, autoFocus = false, error = false, onChange, onBlur }: TextInputProps) {
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {

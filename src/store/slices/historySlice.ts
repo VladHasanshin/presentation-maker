@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import { setPresentation } from './presentationSlice';
+import { setPresentation, setVersion } from './presentationSlice';
 import type { Presentation } from '@/types/presentation';
 import type { AppDispatch, RootState } from '..';
 
@@ -80,9 +80,10 @@ export const redo = () => (dispatch: AppDispatch, getState: () => RootState) => 
     dispatch(setPresentation(next));
 };
 
-export const loadPresentation = (presentation: Presentation) => (dispatch: AppDispatch) => {
+export const loadPresentation = (presentation: Presentation, version: number | null) => (dispatch: AppDispatch) => {
     dispatch(clearHistory());
     dispatch(setPresentation(presentation));
+    dispatch(setVersion(version));
 };
     
 export default historySlice.reducer;

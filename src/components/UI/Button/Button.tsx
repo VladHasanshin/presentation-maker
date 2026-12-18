@@ -13,15 +13,7 @@ interface ButtonProps {
     onClick?: () => void;
 }
 
-function Button({
-    text,
-    className,
-    disabled = false,
-    type = 'button',
-    variant = 'secondary',
-    size = 'medium',
-    onClick
-}: ButtonProps) {
+function Button({ text, className,disabled = false, type = 'button', variant = 'secondary', size = 'medium', onClick }: ButtonProps) {
     return (
         <button
             type={type}

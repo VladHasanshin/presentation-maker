@@ -6,7 +6,20 @@ const API_BASE = 'http://localhost:3000/api';
 interface PresentationRow {
     id: string;
     name: string;
-    data: string
+    data: string;
+    version?: number;
+}
+
+interface LoadedPresentation {
+    presentation: Presentation;
+    version: number;
+}
+
+class ConflictError extends Error {
+    constructor() {
+        super('Презентация изменена в другом месте');
+        this.name = 'ConflictError';
+    }
 }
 
 function authHeaders(json = false): Record<string, string> {
@@ -59,7 +72,7 @@ async function getPresentations(): Promise<Presentation[]> {
     return rows.map(rowToPresentation);
 }
 
-async function getPresentation(id: string): Promise<Presentation> {
+async function getPresentation(id: string): Promise<LoadedPresentation> {
     const res = await fetch(`${API_BASE}/presentations/${id}`, {
         headers: authHeaders()
     })
@@ -67,24 +80,37 @@ async function getPresentation(id: string): Promise<Presentation> {
     if (!res.ok) throw new Error(await readError(res));
 
     const row: PresentationRow = await res.json();
-    return rowToPresentation(row);
+    return {
+        presentation: rowToPresentation(row),
+        version: row.version ?? 1
+    };
 }
 
-async function savePresentation(presentation: Presentation): Promise<Presentation> {
+async function savePresentation(presentation: Presentation, version: number | null): Promise<LoadedPresentation> {
     const body = JSON.stringify({
         name: presentation.name,
-        data: JSON.stringify(presentation)
+        data: JSON.stringify(presentation),
+        version
     });
 
-    const putRes = await fetch(`${API_BASE}/presentations/${presentation.id}`, {
-        method: 'PUT',
-        headers: authHeaders(true),
-        body
-    });
+    if (version !== null) {
+        const putRes = await fetch(`${API_BASE}/presentations/${presentation.id}`, {
+            method: 'PUT',
+            headers: authHeaders(true),
+            body
+        });
 
-    if (putRes.ok) return rowToPresentation(await putRes.json());
+        if (putRes.ok) {
+            const row: PresentationRow = await putRes.json();
+            return {
+                presentation: rowToPresentation(row),
+                version: row.version ?? version + 1
+            };
+        }
 
-    if (putRes.status !== 404) throw new Error(await readError(putRes));
+        if (putRes.status === 409) throw new ConflictError();
+        if (putRes.status !== 404) throw new Error(await readError(putRes));
+    }
 
     const postRes = await fetch(`${API_BASE}/presentations`, {
         method: 'POST',
@@ -94,7 +120,11 @@ async function savePresentation(presentation: Presentation): Promise<Presentatio
 
     if (!postRes.ok) throw new Error(await readError(postRes));
 
-    return rowToPresentation(await postRes.json());
+    const row: PresentationRow = await postRes.json();
+    return {
+        presentation: rowToPresentation(row),
+        version: row.version ?? 1
+    };
 }
 
 async function deletePresentation(id: string): Promise<void> {
@@ -110,5 +140,7 @@ export {
     getPresentation,
     getPresentations,
     savePresentation,
-    deletePresentation
+    deletePresentation,
+    ConflictError
 }
+export type { LoadedPresentation };

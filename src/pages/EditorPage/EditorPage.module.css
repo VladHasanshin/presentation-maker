@@ -12,6 +12,26 @@
     overflow: hidden;
 }
 
+.conflictBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    background: #fff0f0;
+    border-bottom: 1px solid #f3c6c6;
+    color: #d64545;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.conflictActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
 .pdfExportContainer {
     position: fixed;
     top: 0;

@@ -3,11 +3,13 @@ import { setActiveSlide, removeSlides, duplicateSlide, moveSlide } from '@/store
 import styles from './SlideList.module.css';
 import { useAppDispatch } from '@/store/hooks.js';
 import { useSelector } from 'react-redux';
-import { getPresentation } from '@/store/selectors.js';
+import { getActiveSlideId, getHasPresentation, getSlides } from '@/store/selectors.js';
 import { useEffect, useState } from 'react';
 
 function SlideList() {
-    const presentation = useSelector(getPresentation);
+    const hasPresentation = useSelector(getHasPresentation);
+    const slides = useSelector(getSlides);
+    const activeSlideId = useSelector(getActiveSlideId);
     const dispatch = useAppDispatch();
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number; slideId: string } | null>(null);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -66,13 +68,13 @@ function SlideList() {
         };
     }, [contextMenu]);
 
-    if (!presentation) return null;
+    if (!hasPresentation) return null;
 
     return (
         <aside className={styles.sidebar}>
             <div className={styles.list}>
-                {presentation.slides.map((slide, index) => {
-                    const isActive = slide.id === presentation.activeSlide;
+                {slides.map((slide, index) => {
+                    const isActive = slide.id === activeSlideId;
                     const isSelected = selectedIds.includes(slide.id);
 
                     return (
