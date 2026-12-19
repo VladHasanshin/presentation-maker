@@ -5,6 +5,8 @@ import { Button } from "../../UI/Button/Button";
 import { TextInput } from "../../UI/TextInput/TextInput";
 import styles from "./BackgroundPanel.module.css"
 import { useAppDispatch } from "@/store/hooks";
+import { useApiError } from "@/hooks/useApiError.js";
+import { uploadSlideImage } from '@/services/storage.js';
 
 interface BackgroundPanelProps {
     background: Background;
@@ -16,6 +18,8 @@ function BackgroundPanel({background, onPreview, onPreviewEnd}: BackgroundPanelP
     const dispatch = useAppDispatch();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const backgroundType = background?.type ?? 'none';
+
+    const handleError = useApiError();
 
     const [color, setColor] = useState('#ffffff');
     const [gradientColors, setGradientColors] = useState<[string, string]>(['#ff0000', '#0000ff']);
@@ -100,28 +104,21 @@ function BackgroundPanel({background, onPreview, onPreviewEnd}: BackgroundPanelP
         fileInputRef.current?.click();
     }
 
-    function handleFileChange(e: ChangeEvent<HTMLInputElement>): void {
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    async function handleFileChange(e: ChangeEvent<HTMLInputElement>): Promise<void> {
         const file = e.target.files?.[0];
 
         if (!file) return;
-        if (!allowedTypes.includes(file.type)) {
-            alert('Разрешимые форматы изображений для фона: JPEG, PNG, WEBP');
+
+        try {
+            const url = await uploadSlideImage(file);
+            dirtyRef.current = false;
+            onPreviewEnd?.();
+            dispatch(setSlideBackgroundImage(url))
+        } catch (error) {
+            handleError(error, { fallback: 'Не удалось загрузить фон' });
+        } finally {
             e.target.value = '';
-            return;
         }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                dirtyRef.current = false;
-                onPreviewEnd?.();
-                dispatch(setSlideBackgroundImage(reader.result));
-            }
-        }
-        reader.readAsDataURL(file);
-
-        e.target.value = '';
     }
 
     return (
