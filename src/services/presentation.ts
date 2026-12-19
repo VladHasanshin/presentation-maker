@@ -1,5 +1,6 @@
 import { PresentationSchema, type Presentation } from "@/schemas/presentation.js";
-import { getToken } from "./auth.js";
+import { getToken } from "./token.js";
+import { readError, type ApiError } from './errors.js';
 
 const API_BASE = 'http://localhost:3000/api';
 
@@ -7,25 +8,15 @@ interface PresentationRow {
     id: string;
     name: string;
     data: string;
-    version?: number;
-}
-
-interface LoadedPresentation {
-    presentation: Presentation;
-    version: number;
-}
-
-class ConflictError extends Error {
-    constructor() {
-        super('Презентация изменена в другом месте');
-        this.name = 'ConflictError';
-    }
 }
 
 function authHeaders(json = false): Record<string, string> {
     const token = getToken();
 
-    if (!token) throw new Error('Необходима авторизация');
+    if (!token) {
+        const error: ApiError = { status: 401, message: 'Необходима авторизация' };
+        throw error;
+    }
 
     const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`
@@ -52,65 +43,46 @@ function rowToPresentation(row: PresentationRow): Presentation {
     return result.data;
 }
 
-async function readError(res: Response): Promise<string> {
-    try {
-        const body = await res.json();
-        return body?.error ?? `Ошибка запроса: ${res.status}`;
-    } catch {
-        return `Ошибка запроса: ${res.status}`;
-    }
-}
-
 async function getPresentations(): Promise<Presentation[]> {
     const res = await fetch(`${API_BASE}/presentations`, {
         headers: authHeaders()
     })
 
-    if (!res.ok) throw new Error(await readError(res));
+    if (!res.ok) throw await readError(res);
 
     const rows: PresentationRow[] = await res.json();
     return rows.map(rowToPresentation);
 }
 
-async function getPresentation(id: string): Promise<LoadedPresentation> {
+async function getPresentation(id: string): Promise<Presentation> {
     const res = await fetch(`${API_BASE}/presentations/${id}`, {
         headers: authHeaders()
     })
 
-    if (!res.ok) throw new Error(await readError(res));
+    if (!res.ok) throw await readError(res);
 
     const row: PresentationRow = await res.json();
-    return {
-        presentation: rowToPresentation(row),
-        version: row.version ?? 1
-    };
+    return rowToPresentation(row);
 }
 
-async function savePresentation(presentation: Presentation, version: number | null): Promise<LoadedPresentation> {
+async function savePresentation(presentation: Presentation): Promise<Presentation> {
     const body = JSON.stringify({
         name: presentation.name,
-        data: JSON.stringify(presentation),
-        version
+        data: JSON.stringify(presentation)
     });
 
-    if (version !== null) {
-        const putRes = await fetch(`${API_BASE}/presentations/${presentation.id}`, {
-            method: 'PUT',
-            headers: authHeaders(true),
-            body
-        });
+    const putRes = await fetch(`${API_BASE}/presentations/${presentation.id}`, {
+        method: 'PUT',
+        headers: authHeaders(true),
+        body
+    });
 
-        if (putRes.ok) {
-            const row: PresentationRow = await putRes.json();
-            return {
-                presentation: rowToPresentation(row),
-                version: row.version ?? version + 1
-            };
-        }
-
-        if (putRes.status === 409) throw new ConflictError();
-        if (putRes.status !== 404) throw new Error(await readError(putRes));
+    if (putRes.ok) {
+        const row: PresentationRow = await putRes.json();
+        return rowToPresentation(row);
     }
+
+    if (putRes.status !== 404) throw await readError(putRes);
 
     const postRes = await fetch(`${API_BASE}/presentations`, {
         method: 'POST',
@@ -118,13 +90,10 @@ async function savePresentation(presentation: Presentation, version: number | nu
         body
     });
 
-    if (!postRes.ok) throw new Error(await readError(postRes));
+    if (!postRes.ok) throw await readError(postRes);
 
     const row: PresentationRow = await postRes.json();
-    return {
-        presentation: rowToPresentation(row),
-        version: row.version ?? 1
-    };
+    return rowToPresentation(row);
 }
 
 async function deletePresentation(id: string): Promise<void> {
@@ -133,14 +102,12 @@ async function deletePresentation(id: string): Promise<void> {
         headers: authHeaders()
     })
 
-    if (!res.ok) throw new Error(await readError(res))
+    if (!res.ok) throw await readError(res);
 }
 
 export {
     getPresentation,
     getPresentations,
     savePresentation,
-    deletePresentation,
-    ConflictError
+    deletePresentation
 }
-export type { LoadedPresentation };

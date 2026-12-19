@@ -9,7 +9,6 @@ export const getHasPresentation = (state: RootState) => state.presentation.prese
 export const getPresentationName = (state: RootState) => state.presentation.presentation?.name ?? '';
 export const getActiveSlideId = (state: RootState) => state.presentation.presentation?.activeSlide ?? null;
 export const getSlides = (state: RootState) => state.presentation.presentation?.slides ?? EMPTY_SLIDES;
-export const getPresentationVersion = (state: RootState) => state.presentation.version;
 
 export const getActiveSlide = createSelector(
     [getPresentation],
@@ -22,3 +21,5 @@ export const getActiveSlide = createSelector(
 export const getPreview = (state: RootState) => state.ui.isPreviewMode;
 export const getCanUndo = (state: RootState) => state.history.canUndo;
 export const getCanRedo = (state: RootState) => state.history.canRedo;
+
+export const getToast = (state: RootState) => state.ui.toast;

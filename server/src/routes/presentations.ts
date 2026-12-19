@@ -10,7 +10,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
     const user = request.user;
 
     const presentations = prepare(
-      'SELECT id, name, data, version, created_at, updated_at FROM presentations WHERE user_id = ? ORDER BY updated_at DESC'
+      'SELECT id, name, data, created_at, updated_at FROM presentations WHERE user_id = ? ORDER BY updated_at DESC'
     ).all(user.id) as any[];
 
     return presentations;
@@ -57,7 +57,6 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       id,
       name,
       data,
-      version: 1,
       created_at: now,
       updated_at: now,
     });
@@ -68,12 +67,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       await request.authenticate();
       const user = request.user;
       const { id } = request.params as { id: string };
-      const body = request.body as { name?: string; data?: string; version?: number } | undefined;
-      const version = body?.version;
-
-      if (typeof version !== 'number' || !Number.isInteger(version)) {
-        return reply.status(400).send({ error: 'Version is required' });
-      }
+      const body = request.body as { name?: string; data?: string } | undefined;
 
       // Проверяем существование и принадлежность
       const existing = prepare(
@@ -101,31 +95,14 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
         return reply.status(400).send({ error: 'No fields to update' });
       }
 
-      updates.push('version = version + 1');
       updates.push('updated_at = ?');
       values.push(new Date().toISOString());
       values.push(id);
       values.push(user.id);
-      values.push(version);
 
-      const result = prepare(
-        `UPDATE presentations SET ${updates.join(', ')} WHERE id = ? AND user_id = ? AND version = ?`
+      prepare(
+        `UPDATE presentations SET ${updates.join(', ')} WHERE id = ? AND user_id = ?`
       ).run(...values);
-
-      if (result.changes === 0) {
-        const current = prepare(
-          'SELECT version FROM presentations WHERE id = ? AND user_id = ?'
-        ).get(id, user.id) as { version: number } | undefined;
-
-        if (!current) {
-          return reply.status(404).send({ error: 'Presentation not found' });
-        }
-
-        return reply.status(409).send({
-          error: 'Presentation was modified',
-          version: current.version,
-        });
-      }
 
       return prepare('SELECT * FROM presentations WHERE id = ? AND user_id = ?').get(id, user.id);
     }

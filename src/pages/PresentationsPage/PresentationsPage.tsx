@@ -2,15 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/UI/Button/Button.js';
 import { deletePresentation, getPresentations } from '@/services/presentation.js';
+import { isApiError, toUserMessage } from '@/services/errors.js';
 import { logout } from '@/services/auth.js';
 import type { Presentation } from '@/types/presentation.js';
 import styles from './PresentationsPage.module.css';
+import { useApiError } from '@/hooks/useApiError';
+import { useAppDispatch } from '@/store/hooks';
+import { showToast } from '@/store/slices/uiSlice';
 
 function PresentationsPage() {
     const navigate = useNavigate();
+    const showError = useApiError();
+    const dispatch = useAppDispatch();
     const [presentations, setPresentations] = useState<Presentation[]>([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
 
     function handleLogout(): void {
         logout();
@@ -20,16 +27,26 @@ function PresentationsPage() {
     useEffect(() => {
         getPresentations()
             .then(setPresentations)
-            .catch((e: Error) => setError(e.message))
+            .catch((e: unknown) => {
+                if (isApiError(e) && e.status === 401) {
+                    showError(e);
+                    return;
+                }
+                setError(toUserMessage(e, 'Не удалось загрузить презентации'));
+            })
             .finally(() => setLoading(false));
     }, []);
 
     async function handleDelete(id: string) {
+        setDeletingId(id);
         try {
             await deletePresentation(id);
             setPresentations((prev) => prev.filter((p) => p.id !== id));
+            dispatch(showToast({ message: 'Презентация удалена', type: 'success' }));
         } catch (e) {
-            setError(e instanceof Error ? e.message : 'Не удалось удалить');
+            showError(e, 'Не удалось удалить');
+        } finally {
+            setDeletingId(null);
         }
     }
 
@@ -67,9 +84,10 @@ function PresentationsPage() {
                                         Просмотр
                                     </Link>
                                     <Button
-                                        text="Удалить"
+                                        text={deletingId === presentation.id ? 'Удаление…' : 'Удалить'}
                                         variant="danger"
                                         size="small"
+                                        disabled={deletingId !== null}
                                         onClick={() => handleDelete(presentation.id)}
                                     />
                                 </div>

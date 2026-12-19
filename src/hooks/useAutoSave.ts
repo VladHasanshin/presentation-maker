@@ -1,22 +1,22 @@
-import { savePresentation, ConflictError } from '@/services/presentation.js';
+import { savePresentation } from '@/services/presentation.js';
+import { useApiError } from '@/hooks/useApiError.js';
 import { useAppDispatch } from '@/store/hooks.js';
-import { setPresentation, setVersion } from '@/store/slices/presentationSlice.js';
+import { setPresentation } from '@/store/slices/presentationSlice.js';
 import type { Presentation } from '@/types/presentation.js';
 import { useEffect, useRef, useState } from 'react';
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-function useAutoSave(presentation: Presentation | null, version: number | null) {
+function useAutoSave(presentation: Presentation | null) {
     const dispatch = useAppDispatch();
+    const showError = useApiError();
     const [status, setStatus] = useState<SaveStatus>('idle');
     const timerRef = useRef<number | null>(null);
-    const lastSavedRef = useRef('');
+    const savedRef = useRef<Presentation | null>(null);
     const lastIdRef = useRef<string | null>(null);
     const savingRef = useRef(false);
-    const conflictRef = useRef(false);
-    const versionRef = useRef<number | null>(version);
     const latestRef = useRef(presentation);
-    versionRef.current = version;
+    const errorNotifiedRef = useRef(false);
     latestRef.current = presentation;
 
     function clearTimer(): void {
@@ -24,62 +24,60 @@ function useAutoSave(presentation: Presentation | null, version: number | null) 
         timerRef.current = null;
     }
 
-    function acceptServerState(saved: Presentation): void {
-        clearTimer();
-        conflictRef.current = false;
-        lastSavedRef.current = JSON.stringify(saved);
-        lastIdRef.current = saved.id;
-        setStatus('idle');
-    }
-
     async function saveLoop(): Promise<void> {
-        if (savingRef.current || conflictRef.current) return;
+        if (savingRef.current) return;
         savingRef.current = true;
         setStatus('saving');
 
         try {
-            while (!conflictRef.current) {
+            while (true) {
                 const snapshot = latestRef.current;
-                if (!snapshot || JSON.stringify(snapshot) === lastSavedRef.current) break;
+                if (!snapshot || savedRef.current === snapshot) break;
 
-                const saved = await savePresentation(snapshot, versionRef.current);
-                versionRef.current = saved.version;
-                dispatch(setVersion(saved.version));
-                lastSavedRef.current = JSON.stringify(saved.presentation);
-                lastIdRef.current = saved.presentation.id;
+                const saved = await savePresentation(snapshot);
+                errorNotifiedRef.current = false;
+                lastIdRef.current = saved.id;
 
-                if (saved.presentation.id !== snapshot.id) {
-                    const next = { ...(latestRef.current ?? saved.presentation), id: saved.presentation.id };
+                if (saved.id !== snapshot.id) {
+                    const next = { ...(latestRef.current ?? snapshot), id: saved.id };
+                    const savedCopy = latestRef.current === snapshot
+                        ? next
+                        : { ...snapshot, id: saved.id };
+
                     latestRef.current = next;
+                    savedRef.current = savedCopy;
                     dispatch(setPresentation(next));
+                } else {
+                    savedRef.current = snapshot;
                 }
             }
-            if (!conflictRef.current) setStatus('saved');
+            setStatus('saved');
         } catch (error) {
-            if (error instanceof ConflictError) {
-                conflictRef.current = true;
-                setStatus('conflict');
-            } else {
-                setStatus('error');
+            setStatus('error');
+            if (!errorNotifiedRef.current) {
+                errorNotifiedRef.current = true;
+                showError(error, 'Не удалось сохранить презентацию');
             }
         } finally {
             savingRef.current = false;
         }
     }
 
+    function triggerSave(): void {
+        clearTimer();
+        void saveLoop();
+    }
+
     useEffect(() => {
         if (!presentation) return;
-        const current = JSON.stringify(presentation);
 
         if (lastIdRef.current !== presentation.id) {
             lastIdRef.current = presentation.id;
-            if (versionRef.current !== null) {
-                lastSavedRef.current = current;
-                return;
-            }
+            savedRef.current = presentation;
+            return;
         }
 
-        if (current === lastSavedRef.current || conflictRef.current) return;
+        if (savedRef.current === presentation) return;
 
         clearTimer();
         setStatus('saving');
@@ -91,7 +89,7 @@ function useAutoSave(presentation: Presentation | null, version: number | null) 
         return clearTimer;
     }, [presentation, dispatch]);
 
-    return { status, acceptServerState };
+    return { status, triggerSave };
 }
 
 export { useAutoSave };

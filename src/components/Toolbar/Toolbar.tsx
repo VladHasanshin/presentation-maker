@@ -21,24 +21,23 @@ const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
     idle: '',
     saving: 'Сохранение…',
     saved: 'Сохранено',
-    error: 'Ошибка сохранения',
-    conflict: 'Конфликт сохранения'
+    error: 'Ошибка сохранения'
 };
 
 const SAVE_STATUS_CLASS: Record<SaveStatus, string> = {
     idle: '',
     saving: styles.saveStatusSaving,
     saved: styles.saveStatusSaved,
-    error: styles.saveStatusError,
-    conflict: styles.saveStatusError
+    error: styles.saveStatusError
 };
 
 interface ToolbarProps {
     saveStatus: SaveStatus;
     onExportPdf: () => void;
+    onRetrySave: () => void;
 }
 
-function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
+function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
     const navigate = useNavigate();
     const hasPresentation = useSelector(getHasPresentation);
     const name = useSelector(getPresentationName);
@@ -136,6 +135,9 @@ function Toolbar({ saveStatus, onExportPdf }: ToolbarProps) {
                         <span className={styles.saveDot} />
                         {SAVE_STATUS_TEXT[saveStatus]}
                     </span>
+                )}
+                {saveStatus === 'error' && (
+                    <Button text="Повторить" size="small" onClick={onRetrySave} />
                 )}
             </div>
 

@@ -9,61 +9,33 @@ import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { usePdfExport } from '@/hooks/usePdfExport.js';
 import { useAutoSave } from '@/hooks/useAutoSave.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
-import { setPresentation, setVersion } from '@/store/slices/presentationSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
-import { getPresentation, getPresentationVersion, getPreview } from '@/store/selectors.js';
-import { getPresentation as fetchPresentation, savePresentation } from '@/services/presentation.js';
+import { getPresentation, getPreview } from '@/store/selectors.js';
+import { getPresentation as fetchPresentation } from '@/services/presentation.js';
+import { isApiError, toUserMessage } from '@/services/errors.js';
 import styles from './EditorPage.module.css';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { loadPresentation } from '@/store/slices/historySlice.js';
 import { createPresentation } from '@/functions/presentation.js'
-import { Button } from '@/components/UI/Button/Button.js';
+import { useApiError } from '@/hooks/useApiError';
 
 function EditorPage() {
   const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const showError = useApiError();
   const presentation = useSelector(getPresentation);
-  const version = useSelector(getPresentationVersion);
   const isPreviewMode = useSelector(getPreview);
   const { onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
-  const { status: saveStatus, acceptServerState } = useAutoSave(presentation, version);
+  const { status: saveStatus, triggerSave } = useAutoSave(presentation);
 
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
-  const [conflictError, setConflictError] = useState('');
-
-  async function handleReloadLatest(): Promise<void> {
-    if (!id) return;
-    try {
-      const loaded = await fetchPresentation(id);
-      acceptServerState(loaded.presentation);
-      dispatch(loadPresentation(loaded.presentation, loaded.version));
-      setConflictError('');
-    } catch (e) {
-      setConflictError(e instanceof Error ? e.message : 'Не удалось загрузить актуальную версию');
-    }
-  }
-
-  async function handleSaveAsCopy(): Promise<void> {
-    if (!presentation) return;
-
-    try {
-      const saved = await savePresentation(presentation, null);
-      acceptServerState(saved.presentation);
-      dispatch(setPresentation(saved.presentation));
-      dispatch(setVersion(saved.version));
-      setConflictError('');
-      navigate(`/editor/${saved.presentation.id}`, { replace: true });
-    } catch (e) {
-      setConflictError(e instanceof Error ? e.message : 'Не удалось сохранить копию');
-    }
-  }
 
   useEffect(() => {
     if (!id) {
-      dispatch(loadPresentation(createPresentation('Новая презентация'), null))
+      setLoadError('');
+      dispatch(loadPresentation(createPresentation('Новая презентация')));
       setLoading(false);
       return;
     }
@@ -74,10 +46,17 @@ function EditorPage() {
 
     fetchPresentation(id)
       .then((loaded) => {
-        if (!cancelled) dispatch(loadPresentation(loaded.presentation, loaded.version));
+        if (!cancelled) dispatch(loadPresentation(loaded));
       })
-      .catch((e: Error) => {
-        if (!cancelled) setLoadError(e.message);
+      .catch((e: unknown) => {
+        if (cancelled) return;
+
+        if (isApiError(e) && e.status === 401) {
+          showError(e);
+          return;
+        }
+
+        setLoadError(toUserMessage(e, 'Не удалось загрузить презентацию'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -85,7 +64,7 @@ function EditorPage() {
 
     return () => {
       cancelled = true;
-    }  
+    }
   }, [id, dispatch])
 
   useEffect(() => {
@@ -138,20 +117,8 @@ function EditorPage() {
       <Toolbar
         onExportPdf={() => exportToPdf(presentation)}
         saveStatus={saveStatus}
+        onRetrySave={triggerSave}
       />
-
-      {saveStatus === 'conflict' && (
-        <div className={styles.conflictBanner}>
-          <span>
-            Презентация изменена в другом месте или в другой вкладке.
-            {conflictError && ` ${conflictError}`}
-          </span>
-          <div className={styles.conflictActions}>
-            <Button text="Загрузить актуальную" size="small" onClick={handleReloadLatest} />
-            <Button text="Сохранить как копию" size="small" variant="primary" onClick={handleSaveAsCopy} />
-          </div>
-        </div>
-      )}
 
       <div className={styles.mainArea}>
         <SlideList />

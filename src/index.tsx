@@ -8,7 +8,7 @@ import { store } from './store/index.js';
 import { loadPresentation } from './store/slices/historySlice.js';
 
 const initialData = createTestPresentation();
-store.dispatch(loadPresentation(initialData, null));
+store.dispatch(loadPresentation(initialData));
 const root = createRoot(document.getElementById('root')!);
 
 root.render(
