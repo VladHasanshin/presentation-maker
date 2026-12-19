@@ -9,7 +9,7 @@ type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 function useAutoSave(presentation: Presentation | null) {
     const dispatch = useAppDispatch();
-    const showError = useApiError();
+    const handleError = useApiError();
     const [status, setStatus] = useState<SaveStatus>('idle');
     const timerRef = useRef<number | null>(null);
     const savedRef = useRef<Presentation | null>(null);
@@ -56,7 +56,7 @@ function useAutoSave(presentation: Presentation | null) {
             setStatus('error');
             if (!errorNotifiedRef.current) {
                 errorNotifiedRef.current = true;
-                showError(error, 'Не удалось сохранить презентацию');
+                handleError(error, { fallback: 'Не удалось сохранить презентацию' });
             }
         } finally {
             savingRef.current = false;

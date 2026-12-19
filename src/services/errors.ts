@@ -11,8 +11,13 @@ export function isApiError(error: unknown): error is ApiError {
     );
 }
 
-export function toUserMessage(error: unknown, fallback = "Что-то пошло не так"): string {
+export type ErrorMessages = Partial<Record<number, string>>;
+
+export function toUserMessage(error: unknown, fallback = "Что-то пошло не так", messages?: ErrorMessages): string {
     if (isApiError(error)) {
+        const customMessage = messages?.[error.status];
+        if (customMessage !== undefined) return customMessage;
+
         if (error.status === 0) return 'Нет соединения с сервером';
         if (error.status === 401) return 'Сессия истекла. Войдите снова';
         if (error.status === 403) return 'Нет доступа';

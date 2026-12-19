@@ -12,7 +12,6 @@ import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { getPresentation, getPreview } from '@/store/selectors.js';
 import { getPresentation as fetchPresentation } from '@/services/presentation.js';
-import { isApiError, toUserMessage } from '@/services/errors.js';
 import styles from './EditorPage.module.css';
 import { useParams } from 'react-router-dom';
 import { loadPresentation } from '@/store/slices/historySlice.js';
@@ -22,7 +21,7 @@ import { useApiError } from '@/hooks/useApiError';
 function EditorPage() {
   const { id } = useParams<{ id: string }>()
   const dispatch = useAppDispatch();
-  const showError = useApiError();
+  const handleError = useApiError();
   const presentation = useSelector(getPresentation);
   const isPreviewMode = useSelector(getPreview);
   const { onUndo, onRedo } = useHistoryUI();
@@ -51,12 +50,11 @@ function EditorPage() {
       .catch((e: unknown) => {
         if (cancelled) return;
 
-        if (isApiError(e) && e.status === 401) {
-          showError(e);
-          return;
-        }
-
-        setLoadError(toUserMessage(e, 'Не удалось загрузить презентацию'));
+        const message = handleError(e, {
+          fallback: 'Не удалось загрузить презентацию',
+          mode: 'inline'
+        });
+        if (message) setLoadError(message);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -65,7 +63,7 @@ function EditorPage() {
     return () => {
       cancelled = true;
     }
-  }, [id, dispatch])
+  }, [id, dispatch, handleError])
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {

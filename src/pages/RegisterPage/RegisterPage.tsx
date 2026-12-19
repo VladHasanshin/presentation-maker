@@ -4,7 +4,7 @@ import { TextInput } from '@/components/UI/TextInput/TextInput.js';
 import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/UI/Button/Button.js';
 import { register } from '@/services/auth.js';
-import { isApiError, toUserMessage } from '@/services/errors.js';
+import { useApiError } from '@/hooks/useApiError.js';
 import { showToast } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { RegisterSchema } from '@/schemas/auth.js';
@@ -18,6 +18,7 @@ interface RegisterErrors {
 function RegisterPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const handleError = useApiError();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,11 +60,12 @@ function RegisterPage() {
       dispatch(showToast({ message: 'Регистрация прошла успешно', type: 'success' }));
       navigate('/login', { replace: true });
     } catch (e) {
-      setServerError(
-        isApiError(e) && e.status === 409
-          ? 'Почта уже зарегистрирована'
-          : toUserMessage(e, 'Не удалось зарегистрироваться. Попробуйте еще раз.')
-      );
+      setServerError(handleError(e, {
+        fallback: 'Не удалось зарегистрироваться. Попробуйте еще раз.',
+        mode: 'inline',
+        auth: false,
+        messages: { 409: 'Почта уже зарегистрирована' }
+      }) ?? '');
     } finally {
       setLoading(false);
     }

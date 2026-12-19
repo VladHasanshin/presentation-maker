@@ -6,6 +6,7 @@ type ButtonSize = 'medium' | 'small';
 interface ButtonProps {
     text: string;
     className?: string;
+    title?: string;
     disabled?: boolean;
     type?: 'button' | 'submit' | 'reset';
     variant?: ButtonVariant;
@@ -13,10 +14,12 @@ interface ButtonProps {
     onClick?: () => void;
 }
 
-function Button({ text, className,disabled = false, type = 'button', variant = 'secondary', size = 'medium', onClick }: ButtonProps) {
+function Button({ text, className, title, disabled = false, type = 'button', variant = 'secondary', size = 'medium', onClick }: ButtonProps) {
     return (
         <button
             type={type}
+            title={title}
+            aria-label={title}
             className={`${styles.button} ${styles[variant]} ${size === 'small' ? styles.small : ''} ${className ?? ''}`}
             onClick={onClick}
             disabled={disabled}

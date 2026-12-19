@@ -16,16 +16,18 @@ import { useNavigate } from 'react-router-dom';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import type { SaveStatus } from '@/hooks/useAutoSave.js';
+import { ExportButton } from '@/components/ExportButton/ExportButton.js';
+import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
-    idle: '',
+    idle: 'Готово',
     saving: 'Сохранение…',
     saved: 'Сохранено',
     error: 'Ошибка сохранения'
 };
 
 const SAVE_STATUS_CLASS: Record<SaveStatus, string> = {
-    idle: '',
+    idle: styles.saveStatusIdle,
     saving: styles.saveStatusSaving,
     saved: styles.saveStatusSaved,
     error: styles.saveStatusError
@@ -95,47 +97,66 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
 
     return (
         <div className={styles.toolbar}>
-            <div className={styles.group}>
-                <Button text="← К презентациям" variant="ghost" onClick={handleLeave} />
-                <TextInput
-                    type="text"
-                    value={name}
-                    placeholder="Презентация"
-                    className={styles.titleInput}
-                    onChange={(name) => dispatch(updatePresentationName(name))}
-                />
+            <div className={styles.actions}>
+                <div className={styles.group}>
+                    <Button text="← К презентациям" variant="ghost" onClick={handleLeave} />
+                    <TextInput
+                        type="text"
+                        value={name}
+                        placeholder="Презентация"
+                        className={styles.titleInput}
+                        onChange={(name) => dispatch(updatePresentationName(name))}
+                    />
+                </div>
+
+                <span className={styles.divider} />
+
+                <div className={styles.group}>
+                    <Button
+                        text="↶"
+                        title="Отменить"
+                        variant="ghost"
+                        className={styles.iconButton}
+                        onClick={onUndo}
+                        disabled={!canUndo}
+                    />
+                    <Button
+                        text="↷"
+                        title="Вернуть"
+                        variant="ghost"
+                        className={styles.iconButton}
+                        onClick={onRedo}
+                        disabled={!canRedo}
+                    />
+                </div>
+
+                <span className={styles.divider} />
+
+                <div className={styles.group}>
+                    <Button
+                        text="Добавить слайд"
+                        variant="primary"
+                        onClick={() => dispatch(addSlide({}))}
+                    />
+                    <Button text="Добавить изображение" onClick={handleAddImage} />
+                    <Button text="Добавить текст" onClick={handleAddText} />
+                </div>
+
+                <span className={styles.spacer} />
+
+                <div className={styles.group}>
+                    <ExportButton />
+                    <ImportButton />
+                    <Button text="Экспорт PDF" onClick={onExportPdf} />
+                    <Button text="Просмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
+                </div>
             </div>
 
-            <span className={styles.divider} />
-
-            <div className={styles.group}>
-                <Button text="Отменить" variant="ghost" onClick={onUndo} disabled={!canUndo} />
-                <Button text="Повторить" variant="ghost" onClick={onRedo} disabled={!canRedo} />
-            </div>
-
-            <span className={styles.divider} />
-
-            <div className={styles.group}>
-                <Button
-                    text="Добавить слайд"
-                    variant="primary"
-                    onClick={() => dispatch(addSlide({}))}
-                />
-                <Button text="Добавить изображение" onClick={handleAddImage} />
-                <Button text="Добавить текст" onClick={handleAddText} />
-            </div>
-
-            <span className={styles.spacer} />
-
-            <div className={styles.group}>
-                <Button text="Экспорт PDF" onClick={onExportPdf} />
-                <Button text="Просмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
-                {saveStatus !== 'idle' && (
-                    <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
-                        <span className={styles.saveDot} />
-                        {SAVE_STATUS_TEXT[saveStatus]}
-                    </span>
-                )}
+            <div className={styles.statusGroup}>
+                <span className={`${styles.saveStatus} ${SAVE_STATUS_CLASS[saveStatus]}`}>
+                    <span className={styles.saveDot} />
+                    {SAVE_STATUS_TEXT[saveStatus]}
+                </span>
                 {saveStatus === 'error' && (
                     <Button text="Повторить" size="small" onClick={onRetrySave} />
                 )}

@@ -6,14 +6,29 @@
     padding: 0 16px;
     background: #ffffff;
     border-bottom: 1px solid #e1e5ea;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     flex-shrink: 0;
-    scrollbar-width: none;
 }
 
-.toolbar::-webkit-scrollbar {
-    display: none;
+.actions {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.statusGroup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    padding-left: 12px;
+    border-left: 1px solid #e1e5ea;
+    flex-shrink: 0;
+    background: #ffffff;
 }
 
 .group {
@@ -26,6 +41,12 @@
 .titleInput {
     width: 180px;
     height: 36px;
+}
+
+.iconButton {
+    width: 32px;
+    padding: 0;
+    font-size: 18px;
 }
 
 .divider {
@@ -63,6 +84,11 @@
     flex-shrink: 0;
 }
 
+.saveStatusIdle {
+    background: #f0f2f5;
+    color: #626b76;
+}
+
 .saveStatusSaving {
     background: #edf3ff;
     color: #356ae6;
@@ -98,8 +124,15 @@
 
 @media screen and (max-width: 1279px) {
     .toolbar {
-        gap: 6px;
         padding: 0 12px;
+    }
+
+    .actions {
+        gap: 6px;
+    }
+
+    .statusGroup {
+        padding-left: 8px;
     }
 
     .titleInput {

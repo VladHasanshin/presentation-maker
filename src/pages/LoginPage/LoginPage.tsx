@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/UI/Button/Button.js';
 import { TextInput } from '@/components/UI/TextInput/TextInput.js';
 import { login } from '@/services/auth.js';
-import { isApiError, toUserMessage } from '@/services/errors.js';
+import { useApiError } from '@/hooks/useApiError.js';
 import { showToast } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import styles from './LoginPage.module.css';
@@ -17,6 +17,7 @@ interface LoginErrors {
 function LoginPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const handleError = useApiError();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -56,11 +57,12 @@ function LoginPage() {
       dispatch(showToast({ message: 'Вы вошли в аккаунт', type: 'success' }));
       navigate('/', { replace: true });
     } catch (e) {
-      setServerError(
-        isApiError(e) && e.status === 401
-          ? 'Неверная почта или пароль'
-          : toUserMessage(e, 'Не удалось войти. Попробуйте еще раз.')
-      );
+      setServerError(handleError(e, {
+        fallback: 'Не удалось войти. Попробуйте еще раз.',
+        mode: 'inline',
+        auth: false,
+        messages: { 401: 'Неверная почта или пароль' }
+      }) ?? '');
     } finally {
       setLoading(false);
     }

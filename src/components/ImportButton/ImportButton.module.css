@@ -1,0 +1,39 @@
+.hidden {
+    display: none;
+}
+
+.importButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #e1e5ea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #20242a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.importButton:hover {
+    background: #f0f2f5;
+    border-color: #cbd1d9;
+}
+
+.importButton:active {
+    background: #e6e9ee;
+    border-color: #b9c0ca;
+}
+
+.importButton:focus-visible {
+    outline: 2px solid #356ae6;
+    outline-offset: 2px;
+}

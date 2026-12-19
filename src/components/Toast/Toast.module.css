@@ -11,6 +11,7 @@
     color: #20242a;
     font-size: 14px;
     line-height: 1.4;
+    white-space: pre-line;
     box-shadow: 0 8px 24px rgba(32, 36, 42, 0.16);
     animation: toast-in 0.2s ease-out;
 }

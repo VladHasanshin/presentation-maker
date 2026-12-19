@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/UI/Button/Button.js';
-import { deletePresentation, getPresentations } from '@/services/presentation.js';
-import { isApiError, toUserMessage } from '@/services/errors.js';
+import { deletePresentation, getPresentations, savePresentation } from '@/services/presentation.js';
 import { logout } from '@/services/auth.js';
 import type { Presentation } from '@/types/presentation.js';
 import styles from './PresentationsPage.module.css';
 import { useApiError } from '@/hooks/useApiError';
 import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
+import { ImportButton } from '@/components/ImportButton/ImportButton.js';
+import { generateId } from '@/functions/generateId';
 
 function PresentationsPage() {
     const navigate = useNavigate();
-    const showError = useApiError();
+    const handleError = useApiError();
     const dispatch = useAppDispatch();
     const [presentations, setPresentations] = useState<Presentation[]>([]);
     const [error, setError] = useState('');
@@ -28,14 +29,14 @@ function PresentationsPage() {
         getPresentations()
             .then(setPresentations)
             .catch((e: unknown) => {
-                if (isApiError(e) && e.status === 401) {
-                    showError(e);
-                    return;
-                }
-                setError(toUserMessage(e, 'Не удалось загрузить презентации'));
+                const message = handleError(e, {
+                    fallback: 'Не удалось загрузить презентации',
+                    mode: 'inline'
+                });
+                if (message) setError(message);
             })
             .finally(() => setLoading(false));
-    }, []);
+    }, [handleError]);
 
     async function handleDelete(id: string) {
         setDeletingId(id);
@@ -44,9 +45,19 @@ function PresentationsPage() {
             setPresentations((prev) => prev.filter((p) => p.id !== id));
             dispatch(showToast({ message: 'Презентация удалена', type: 'success' }));
         } catch (e) {
-            showError(e, 'Не удалось удалить');
+            handleError(e, { fallback: 'Не удалось удалить' });
         } finally {
             setDeletingId(null);
+        }
+    }
+
+    async function handleImport(imported: Presentation): Promise<void> {
+        try {
+            const saved = await savePresentation({ ...imported, id: generateId() });
+            setPresentations(prev => [saved, ...prev]);
+            dispatch(showToast({ message: `Загружено: ${saved.name}`, type: 'success' }));
+        } catch (e) {
+            handleError(e, { fallback: 'Не удалось импортировать презентацию' });
         }
     }
 
@@ -60,6 +71,7 @@ function PresentationsPage() {
                 <span className={styles.appName}>Конструктор презентаций</span>
                 <div className={styles.appActions}>
                     <Button text="Выйти из аккаунта" onClick={handleLogout} />
+                    <ImportButton onImport={handleImport}/>
                     <Link className={styles.create} to="/editor">Создать новую</Link>
                 </div>
             </header>
