@@ -2,6 +2,13 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { prepare } from '../db.js';
 import type { AuthenticatedRequest } from '../middleware/auth.js';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config } from '../config.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadsDir = path.resolve(__dirname, '..', '..', config.uploadDir, 'presentations');
 
 export default async function presentationRoutes(app: FastifyInstance): Promise<void> {
   // --- Список презентаций ---
@@ -27,7 +34,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       ).get(id, user.id) as any;
 
       if (!presentation) {
-        return reply.status(404).send({ error: 'Presentation not found' });
+        return reply.status(404).send({ error: 'Презентация не найдена' });
       }
 
       return presentation;
@@ -43,7 +50,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
     const data = body?.data;
 
     if (!name || !data) {
-      return reply.status(400).send({ error: 'Name and data are required' });
+      return reply.status(400).send({ error: 'Имя и дата нужны' });
     }
 
     const id = crypto.randomUUID();
@@ -75,7 +82,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       ).get(id, user.id) as any;
 
       if (!existing) {
-        return reply.status(404).send({ error: 'Presentation not found' });
+        return reply.status(404).send({ error: 'Презентация не найдена' });
       }
 
       // Формируем обновляемые поля
@@ -92,7 +99,7 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       }
 
       if (updates.length === 0) {
-        return reply.status(400).send({ error: 'No fields to update' });
+        return reply.status(400).send({ error: 'Нет полей для обновления' });
       }
 
       updates.push('updated_at = ?');
@@ -119,10 +126,50 @@ export default async function presentationRoutes(app: FastifyInstance): Promise<
       ).run(id, user.id);
 
       if (result.changes === 0) {
-        return reply.status(404).send({ error: 'Presentation not found' });
+        return reply.status(404).send({ error: 'Презентация не найдена' });
       }
 
       return reply.status(204).send();
     }
   );
+
+  app.post('/upload', async (request: AuthenticatedRequest, reply: FastifyReply) => {
+      await request.authenticate();
+
+      try {
+        const file = await request.file();
+
+        if (!file) {
+          return reply.status(400).send({ error: 'Файл не выбран' });
+        }
+
+        if (!file.mimetype.startsWith('image/')) {
+          file.file.resume();
+          return reply.status(400).send({ error: 'Только изображения' });
+        }
+
+        const buffer = await file.toBuffer();
+        const originalName = path.basename(file.filename).replace(/\s+/g, '_');
+        const safeName = originalName.replace(/[^\w.-]+/g, '_') || 'image';
+        const filename = `file-${Date.now()}-${Math.round(Math.random() * 1e9)}-${safeName}`;
+
+        await mkdir(uploadsDir, { recursive: true });
+        await writeFile(path.join(uploadsDir, filename), buffer);
+
+        return reply.send({ url: `/uploads/presentations/${filename}` });
+      } catch (error) {
+        const err = error as { code?: string; statusCode?: number };
+
+        if (err.code === 'FST_REQ_FILE_TOO_LARGE' || err.statusCode === 413) {
+          return reply.status(413).send({ error: 'Файл слишком большой. Максимум 5 МБ' });
+        }
+
+        if (err.code === 'FST_INVALID_MULTIPART_CONTENT_TYPE') {
+          return reply.status(400).send({ error: 'Файл не выбран' });
+        }
+
+        request.log.error(error);
+        return reply.status(400).send({ error: 'Не удалось загрузить файл' });
+      }
+  });
 }

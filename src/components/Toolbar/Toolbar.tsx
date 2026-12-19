@@ -18,6 +18,8 @@ import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import type { SaveStatus } from '@/hooks/useAutoSave.js';
 import { ExportButton } from '@/components/ExportButton/ExportButton.js';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
+import { useApiError } from '@/hooks/useApiError.js';
+import { uploadSlideImage } from '@/services/storage.js';
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
     idle: 'Готово',
@@ -45,6 +47,7 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
     const name = useSelector(getPresentationName);
     const activeSlideId = useSelector(getActiveSlideId);
     const dispatch = useAppDispatch();
+    const handleError = useApiError();
     const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -68,30 +71,22 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
         dispatch(addTextObject(createDefaultTextObject()));
     }
 
-    const handleFileChange = useCallback((e: ChangeEvent<HTMLInputElement>): void => {
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    const handleFileChange = useCallback(async (e: ChangeEvent<HTMLInputElement>): Promise<void> => {
         const file = e.target.files?.[0];
 
         if (!file || !activeSlideId) {
             return;
         }
 
-        if (!allowedTypes.includes(file.type)) {
-            alert('Разрешимые форматы изображений: JPEG, PNG, WEBP');
+        try {
+            const url = await uploadSlideImage(file);
+            dispatch(addImageObject(createDefaultImageObject(url)));
+        } catch (error) {
+            handleError(error, { fallback: 'Не удалось загрузить изображение' });
+        } finally {
             e.target.value = '';
-            return;
         }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                dispatch(addImageObject(createDefaultImageObject(reader.result)));
-            }
-        };
-        reader.readAsDataURL(file);
-
-        e.target.value = '';
-    }, [activeSlideId, dispatch]);
+    }, [activeSlideId, dispatch, handleError]);
 
     if (!hasPresentation) return null;
 

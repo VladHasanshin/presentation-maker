@@ -9,6 +9,7 @@ import { config } from './config.js';
 import { authPlugin } from './middleware/auth.js';
 import authRoutes from './routes/auth.js';
 import presentationRoutes from './routes/presentations.js';
+import multipart from '@fastify/multipart';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = Fastify({ logger: true });
@@ -22,7 +23,10 @@ await app.register(cors, {
 });
 
 // Helmet — защитные HTTP-заголовки
-await app.register(helmet);
+// cross-origin нужен, чтобы фронтенд с localhost:5173 мог загружать картинки с localhost:3000
+await app.register(helmet, {
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+});
 
 // Статические файлы — раздача uploads
 await app.register(staticPlugin, {
@@ -32,6 +36,13 @@ await app.register(staticPlugin, {
 
 // Middleware аутентификации
 await app.register(authPlugin);
+
+await app.register(multipart, {
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+    files: 1
+  }
+});
 
 // --- Регистрация маршрутов ---
 
