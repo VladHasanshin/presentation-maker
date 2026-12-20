@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/UI/Button/Button.js';
-import { deletePresentation, getPresentations, savePresentation } from '@/services/presentation.js';
 import { logout } from '@/services/auth.js';
 import type { Presentation } from '@/types/presentation.js';
 import styles from './PresentationsPage.module.css';
@@ -10,6 +9,7 @@ import { useAppDispatch } from '@/store/hooks';
 import { showToast } from '@/store/slices/uiSlice';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 import { generateId } from '@/functions/generateId';
+import { fetchPresentations, removePresentation, savePresentationAsync } from '@/store/slices/serverSlice';
 
 function PresentationsPage() {
     const navigate = useNavigate();
@@ -26,39 +26,45 @@ function PresentationsPage() {
     }
 
     useEffect(() => {
-        getPresentations()
-            .then(setPresentations)
-            .catch((e: unknown) => {
-                const message = handleError(e, {
+        dispatch(fetchPresentations()).then((action) => {
+            if (fetchPresentations.fulfilled.match(action)) {
+                setPresentations(action.payload);
+            }
+            if (fetchPresentations.rejected.match(action)) {
+                const message = handleError(action.error, {
                     fallback: 'Не удалось загрузить презентации',
                     mode: 'inline'
                 });
                 if (message) setError(message);
-            })
-            .finally(() => setLoading(false));
-    }, [handleError]);
+            }
+        })
+        .finally(() => setLoading(false));
+    }, [dispatch, handleError]);
 
-    async function handleDelete(id: string) {
+    function handleDelete(id: string) {
         setDeletingId(id);
-        try {
-            await deletePresentation(id);
-            setPresentations((prev) => prev.filter((p) => p.id !== id));
-            dispatch(showToast({ message: 'Презентация удалена', type: 'success' }));
-        } catch (e) {
-            handleError(e, { fallback: 'Не удалось удалить' });
-        } finally {
-            setDeletingId(null);
-        }
+        dispatch(removePresentation(id)).then((action) => {
+            if (removePresentation.fulfilled.match(action)) {
+                setPresentations((prev) => prev.filter((p) => p.id !== id));
+                dispatch(showToast({ message: 'Презентация удалена', type: 'success' }));
+            }
+            if (removePresentation.rejected.match(action)) {
+                handleError(action.error, { fallback: 'Не удалось удалить' });
+            }
+        })
+        .finally(() => setDeletingId(null));
     }
 
-    async function handleImport(imported: Presentation): Promise<void> {
-        try {
-            const saved = await savePresentation({ ...imported, id: generateId() });
-            setPresentations(prev => [saved, ...prev]);
-            dispatch(showToast({ message: `Загружено: ${saved.name}`, type: 'success' }));
-        } catch (e) {
-            handleError(e, { fallback: 'Не удалось импортировать презентацию' });
-        }
+    function handleImport(imported: Presentation): Promise<void> {
+        return dispatch(savePresentationAsync({ ...imported, id: generateId() })).then((action) => {
+            if (savePresentationAsync.fulfilled.match(action)) {
+                setPresentations(prev => [action.payload, ...prev]);
+                dispatch(showToast({ message: `Загружено: ${action.payload.name}`, type: 'success' }));
+            }
+            if (savePresentationAsync.rejected.match(action)) {
+                handleError(action.error, { fallback: 'Не удалось импортировать презентацию' });
+            }
+        });
     }
 
     if (loading) {
