@@ -119,6 +119,11 @@
     color: #356ae6;
 }
 
+.preview {
+    display: block;
+    text-decoration: none;
+}
+
 .cardActions {
     display: flex;
     align-items: center;

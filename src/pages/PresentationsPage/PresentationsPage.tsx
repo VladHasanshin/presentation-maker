@@ -10,6 +10,7 @@ import { showToast } from '@/store/slices/uiSlice';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 import { generateId } from '@/functions/generateId';
 import { fetchPresentations, removePresentation, savePresentationAsync } from '@/store/slices/serverSlice';
+import { SlideThumbnail } from '@/components/SlideThumbnail/SlideThumbnail.js';
 
 function PresentationsPage() {
     const navigate = useNavigate();
@@ -91,26 +92,38 @@ function PresentationsPage() {
                     <p className={styles.state}>Пока нет презентаций</p>
                 ) : (
                     <ul className={styles.grid}>
-                        {presentations.map((presentation) => (
-                            <li key={presentation.id} className={styles.card}>
-                                <Link className={styles.cardTitle} to={`/editor/${presentation.id}`}>
-                                    {presentation.name}
-                                </Link>
+                        {presentations.map((presentation) => {
+                            const activeSlide =
+                                presentation.slides.find((slide) => slide.id === presentation.activeSlide)
+                                ?? presentation.slides[0];
 
-                                <div className={styles.cardActions}>
-                                    <Link className={styles.view} to={`/view/${presentation.id}`}>
-                                        Просмотр
+                            return (
+                                <li key={presentation.id} className={styles.card}>
+                                    <Link className={styles.cardTitle} to={`/editor/${presentation.id}`}>
+                                        {presentation.name}
                                     </Link>
-                                    <Button
-                                        text={deletingId === presentation.id ? 'Удаление…' : 'Удалить'}
-                                        variant="danger"
-                                        size="small"
-                                        disabled={deletingId !== null}
-                                        onClick={() => handleDelete(presentation.id)}
-                                    />
-                                </div>
-                            </li>
-                        ))}
+
+                                    {activeSlide && (
+                                        <Link to={`/editor/${presentation.id}`} className={styles.preview}>
+                                            <SlideThumbnail slide={activeSlide} />
+                                        </Link>
+                                    )}
+
+                                    <div className={styles.cardActions}>
+                                        <Link className={styles.view} to={`/view/${presentation.id}`}>
+                                            Просмотр
+                                        </Link>
+                                        <Button
+                                            text={deletingId === presentation.id ? 'Удаление…' : 'Удалить'}
+                                            variant="danger"
+                                            size="small"
+                                            disabled={deletingId !== null}
+                                            onClick={() => handleDelete(presentation.id)}
+                                        />
+                                    </div>
+                                </li>
+                            );
+                        })}
                     </ul>
                 )}
             </main>
