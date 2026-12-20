@@ -10,6 +10,7 @@ import { showToast } from '@/store/slices/uiSlice';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 import { generateId } from '@/functions/generateId';
 import { fetchPresentations, removePresentation, savePresentationAsync } from '@/store/slices/serverSlice';
+import { clearHistory } from '@/store/slices/historySlice.js';
 import { SlideThumbnail } from '@/components/SlideThumbnail/SlideThumbnail.js';
 
 function PresentationsPage() {
@@ -47,6 +48,7 @@ function PresentationsPage() {
         dispatch(removePresentation(id)).then((action) => {
             if (removePresentation.fulfilled.match(action)) {
                 setPresentations((prev) => prev.filter((p) => p.id !== id));
+                dispatch(clearHistory());
                 dispatch(showToast({ message: 'Презентация удалена', type: 'success' }));
             }
             if (removePresentation.rejected.match(action)) {
