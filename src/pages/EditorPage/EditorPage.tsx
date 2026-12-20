@@ -7,11 +7,11 @@ import { Workspace } from '@/components/Workspace/Workspace.js';
 import { PreviewOverlay } from '@/components/Preview/PreviewOverlay.js';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { usePdfExport } from '@/hooks/usePdfExport.js';
-import { useAutoSave } from '@/hooks/useAutoSave.js';
+import { useServerSync } from '@/hooks/useServerSync.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { getPresentation, getPreview } from '@/store/selectors.js';
-import { getPresentation as fetchPresentation } from '@/services/presentation.js';
+import { fetchPresentation } from '@/store/slices/serverSlice.js';
 import styles from './EditorPage.module.css';
 import { useParams } from 'react-router-dom';
 import { loadPresentation } from '@/store/slices/historySlice.js';
@@ -26,7 +26,7 @@ function EditorPage() {
   const isPreviewMode = useSelector(getPreview);
   const { onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
-  const { status: saveStatus, triggerSave } = useAutoSave(presentation);
+  const { status: saveStatus, triggerSave } = useServerSync(presentation);
 
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
@@ -43,22 +43,23 @@ function EditorPage() {
     setLoading(true);
     setLoadError('');
 
-    fetchPresentation(id)
-      .then((loaded) => {
-        if (!cancelled) dispatch(loadPresentation(loaded));
-      })
-      .catch((e: unknown) => {
-        if (cancelled) return;
-
-        const message = handleError(e, {
+    dispatch(fetchPresentation(id)).then((action) => {
+      if (cancelled) return;
+      if (fetchPresentation.fulfilled.match(action)) {
+        dispatch(loadPresentation(action.payload));
+        return;
+      }
+      if (fetchPresentation.rejected.match(action)) {
+        const message = handleError(action.error, {
           fallback: 'Не удалось загрузить презентацию',
           mode: 'inline'
         });
         if (message) setLoadError(message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      })
+      }
+    })
+    .finally(() => {
+      if (!cancelled) setLoading(false);
+    });
 
     return () => {
       cancelled = true;

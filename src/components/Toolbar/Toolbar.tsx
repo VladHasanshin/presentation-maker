@@ -15,7 +15,7 @@ import { getActiveSlideId, getHasPresentation, getPresentationName } from '@/sto
 import { useNavigate } from 'react-router-dom';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
-import type { SaveStatus } from '@/hooks/useAutoSave.js';
+import type { SaveStatus } from '@/hooks/useServerSync.js';
 import { ExportButton } from '@/components/ExportButton/ExportButton.js';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 import { useApiError } from '@/hooks/useApiError.js';

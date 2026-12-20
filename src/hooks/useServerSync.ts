@@ -1,4 +1,4 @@
-import { savePresentation } from '@/services/presentation.js';
+import { savePresentationAsync } from '@/store/slices/serverSlice.js';
 import { useApiError } from '@/hooks/useApiError.js';
 import { useAppDispatch } from '@/store/hooks.js';
 import { setPresentation } from '@/store/slices/presentationSlice.js';
@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-function useAutoSave(presentation: Presentation | null) {
+function useServerSync(presentation: Presentation | null) {
     const dispatch = useAppDispatch();
     const handleError = useApiError();
     const [status, setStatus] = useState<SaveStatus>('idle');
@@ -34,7 +34,7 @@ function useAutoSave(presentation: Presentation | null) {
                 const snapshot = latestRef.current;
                 if (!snapshot || savedRef.current === snapshot) break;
 
-                const saved = await savePresentation(snapshot);
+                const saved = await dispatch(savePresentationAsync(snapshot)).unwrap();
                 errorNotifiedRef.current = false;
                 lastIdRef.current = saved.id;
 
@@ -92,5 +92,5 @@ function useAutoSave(presentation: Presentation | null) {
     return { status, triggerSave };
 }
 
-export { useAutoSave };
+export { useServerSync };
 export type { SaveStatus };
