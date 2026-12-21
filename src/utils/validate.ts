@@ -13,5 +13,5 @@ export function validatePresentation(data: unknown): ValidationResult {
         return path ? `${path}: ${issue.message}` : issue.message;
     });
 
-    return { ok: false, errors};
+    return { ok: false, errors };
 }

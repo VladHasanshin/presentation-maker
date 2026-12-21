@@ -4,22 +4,28 @@ import {
     addSlide,
     updatePresentationName,
     addTextObject,
-    addImageObject
+    addImageObject,
+    setPresentation
 } from '@/store/slices/presentationSlice.js';
 import { Button } from '../UI/Button/Button.js';
 import { TextInput } from '../UI/TextInput/TextInput.js';
 import { createDefaultTextObject, createDefaultImageObject } from '@/functions/objects.js';
 import styles from './Toolbar.module.css';
-import { useSelector } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
+import type { RootState } from '@/store/index.js';
 import { getActiveSlideId, getHasPresentation, getPresentationName } from '@/store/selectors.js';
 import { useNavigate } from 'react-router-dom';
 import { useHistoryUI } from '@/hooks/useHistoryUI.js';
-import { setPreviewMode } from '@/store/slices/uiSlice.js';
+import { setPreviewMode, showToast } from '@/store/slices/uiSlice.js';
 import type { SaveStatus } from '@/hooks/useServerSync.js';
 import { ExportButton } from '@/components/ExportButton/ExportButton.js';
 import { ImportButton } from '@/components/ImportButton/ImportButton.js';
 import { useApiError } from '@/hooks/useApiError.js';
 import { uploadSlideImage } from '@/services/storage.js';
+import type { Presentation } from '@/types/presentation.js'
+import { generateId } from '@/functions/generateId.js';
+import { savePresentationAsync } from '@/store/slices/serverSlice.js';
+import { loadPresentation } from '@/store/slices/historySlice.js';
 
 const SAVE_STATUS_TEXT: Record<SaveStatus, string> = {
     idle: 'Готово',
@@ -47,6 +53,7 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
     const name = useSelector(getPresentationName);
     const activeSlideId = useSelector(getActiveSlideId);
     const dispatch = useAppDispatch();
+    const store = useStore<RootState>();
     const handleError = useApiError();
     const { canUndo, canRedo, onUndo, onRedo } = useHistoryUI();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -69,6 +76,23 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
             return;
         }
         dispatch(addTextObject(createDefaultTextObject()));
+    }
+
+    async function handleImport(imported: Presentation) {
+        const next = { ...imported, id: generateId() };
+
+        dispatch(loadPresentation(next));
+
+        try {
+            const saved = await dispatch(savePresentationAsync(next)).unwrap();
+            const latest = store.getState().presentation.presentation;
+            if (latest && latest.id === next.id) {
+                dispatch(setPresentation({ ...latest, id: saved.id }));
+            }
+            dispatch(showToast({ message: `Загружено: ${saved.name}`, type: 'success' }));
+        } catch (e) {
+            handleError(e, { fallback: 'Не удалось импортировать презентацию' });
+        }
     }
 
     const handleFileChange = useCallback(async (e: ChangeEvent<HTMLInputElement>): Promise<void> => {
@@ -141,7 +165,7 @@ function Toolbar({ saveStatus, onExportPdf, onRetrySave }: ToolbarProps) {
 
                 <div className={styles.group}>
                     <ExportButton />
-                    <ImportButton />
+                    <ImportButton onImport={handleImport}/>
                     <Button text="Экспорт PDF" onClick={onExportPdf} />
                     <Button text="Просмотр" variant="primary" onClick={() => dispatch(setPreviewMode(true))} />
                 </div>
