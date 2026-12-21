@@ -1,21 +1,25 @@
-import type { Background } from "../../../types/slide";
+import type { Background } from "@/types/slide";
 import { useRef, useState, useEffect, ChangeEvent } from "react";
-import { clearSlideBackground, setSlideBackgroundImage, setSlideBackgroundColor, setSlideBackgroundGradient } from "../../../functions/slide";
-import { dispatchSlide } from "../../../editor";
+import { clearSlideBackground, setSlideBackgroundImage, setSlideBackgroundColor, setSlideBackgroundGradient } from "@/store/slices/presentationSlice";
 import { Button } from "../../UI/Button/Button";
 import { TextInput } from "../../UI/TextInput/TextInput";
 import styles from "./BackgroundPanel.module.css"
+import { useAppDispatch } from "@/store/hooks";
+import { useApiError } from "@/hooks/useApiError.js";
+import { uploadSlideImage } from '@/services/storage.js';
 
 interface BackgroundPanelProps {
     background: Background;
-    slideId: string;
     onPreview?: (background: Background) => void;
     onPreviewEnd?: () => void;
 }
 
-function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: BackgroundPanelProps) {
+function BackgroundPanel({background, onPreview, onPreviewEnd}: BackgroundPanelProps) {
+    const dispatch = useAppDispatch();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const backgroundType = background?.type ?? 'none';
+
+    const handleError = useApiError();
 
     const [color, setColor] = useState('#ffffff');
     const [gradientColors, setGradientColors] = useState<[string, string]>(['#ff0000', '#0000ff']);
@@ -38,13 +42,13 @@ function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: Backgro
         if (!dirtyRef.current) return;
 
         if (backgroundType === 'color') {
-            dispatchSlide(setSlideBackgroundColor, slideId, colorRef.current);
+            dispatch(setSlideBackgroundColor(colorRef.current));
         } else if (backgroundType === 'gradient') {
-            dispatchSlide(setSlideBackgroundGradient, slideId, {
+            dispatch(setSlideBackgroundGradient({
                 colors: gradientColorsRef.current,
                 angle: angleRef.current,
                 gradientType: gradientTypeRef.current
-            });
+            }));
         }
 
         dirtyRef.current = false;
@@ -78,20 +82,20 @@ function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: Backgro
         onPreviewEnd?.();
         switch (type) {
             case 'none':
-                dispatchSlide(clearSlideBackground, slideId, undefined);
+                dispatch(clearSlideBackground(undefined));
                 break;
             case 'image':
-                dispatchSlide(setSlideBackgroundImage, slideId, '');
+                dispatch(setSlideBackgroundImage(''));
                 break;
             case 'color':
-                dispatchSlide(setSlideBackgroundColor, slideId, '#ffffff');
+                dispatch(setSlideBackgroundColor('#ffffff'));
                 break;
             case 'gradient':
-                dispatchSlide(setSlideBackgroundGradient, slideId, {
+                dispatch(setSlideBackgroundGradient({
                     colors: ['#ff0000', '#0000ff'],
                     angle: 90,
                     gradientType: "linear"
-                });
+                }));
                 break;
         }
     }
@@ -100,28 +104,21 @@ function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: Backgro
         fileInputRef.current?.click();
     }
 
-    function handleFileChange(e: ChangeEvent<HTMLInputElement>): void {
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    async function handleFileChange(e: ChangeEvent<HTMLInputElement>): Promise<void> {
         const file = e.target.files?.[0];
 
         if (!file) return;
-        if (!allowedTypes.includes(file.type)) {
-            alert('Разрешимые форматы изображений для фона: JPEG, PNG, WEBP');
+
+        try {
+            const url = await uploadSlideImage(file);
+            dirtyRef.current = false;
+            onPreviewEnd?.();
+            dispatch(setSlideBackgroundImage(url))
+        } catch (error) {
+            handleError(error, { fallback: 'Не удалось загрузить фон' });
+        } finally {
             e.target.value = '';
-            return;
         }
-
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                dirtyRef.current = false;
-                onPreviewEnd?.();
-                dispatchSlide(setSlideBackgroundImage, slideId, reader.result);
-            }
-        }
-        reader.readAsDataURL(file);
-
-        e.target.value = '';
     }
 
     return (
@@ -167,11 +164,11 @@ function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: Backgro
                         onChange={(e) => {
                             const nextType = e.target.value as 'linear' | 'radial';
                             setGradientType(nextType);
-                            dispatchSlide(setSlideBackgroundGradient, slideId, {
+                            dispatch(setSlideBackgroundGradient({
                                 colors: gradientColorsRef.current,
                                 angle: angleRef.current,
                                 gradientType: nextType
-                            });
+                            }));
                             dirtyRef.current = false;
                             onPreviewEnd?.();
                         }}
@@ -216,7 +213,7 @@ function BackgroundPanel({background, slideId, onPreview, onPreviewEnd}: Backgro
                             type="number"
                             value={String(angle)}
                             onChange={(value) => {
-                                const nextAngle = Number(value);
+                                const nextAngle = Math.max(0, Math.min(360, Number(value)));
                                 if (Number.isNaN(nextAngle)) return;
                                 setAngle(nextAngle);
                                 dirtyRef.current = true;

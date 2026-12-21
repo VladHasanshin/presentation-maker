@@ -1,0 +1,172 @@
+.state {
+    padding: 16px 32px;
+    font-size: 15px;
+    color: #5f6368;
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #f5f6f8;
+}
+
+.appHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 64px;
+    padding: 0 32px;
+    background: #ffffff;
+    border-bottom: 1px solid #e1e5ea;
+}
+
+.appName {
+    font-size: 14px;
+    font-weight: 600;
+    color: #20242a;
+}
+
+.appActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: #356ae6;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.create:hover {
+    background: #285acb;
+    color: #ffffff;
+}
+
+.content {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+.title {
+    margin: 0 0 24px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #20242a;
+}
+
+.error {
+    margin: 0 0 16px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #fff0f0;
+    color: #d64545;
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #e1e5ea;
+    border-radius: 8px;
+    transition: border-color 0.15s ease;
+}
+
+.card:hover {
+    border-color: #a9c3ff;
+}
+
+.cardTitle {
+    font-size: 14px;
+    font-weight: 500;
+    color: #20242a;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cardTitle:hover {
+    color: #356ae6;
+}
+
+.preview {
+    display: block;
+    text-decoration: none;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.view {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid #e1e5ea;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #20242a;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.view:hover {
+    background: #f0f2f5;
+}
+
+@media screen and (max-width: 600px) {
+    .appHeader,
+    .content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .appHeader {
+        height: auto;
+        min-height: 64px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .appActions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

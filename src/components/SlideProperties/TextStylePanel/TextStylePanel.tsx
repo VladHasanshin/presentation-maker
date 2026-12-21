@@ -1,7 +1,7 @@
-import type { TextObject } from "../../../types/objects";
+import type { TextObject } from "@/types/objects";
 import React, { useEffect, useState, useRef } from "react";
 import { TextInput } from "../../UI/TextInput/TextInput";
-import { beginHistoryRecord, endHistoryRecord } from "../../../editor";
+import styles from './TextStylePanel.module.css';
 
 interface TextStylePanelProps {
     object: TextObject;
@@ -67,26 +67,35 @@ function TextStylePanel({object, onPreview, onCommit}: TextStylePanelProps) {
     
     return (
         <>
-            <h3>Текстовые свойства</h3>
-            <select value={fontFamily} onChange={handleFontFamilyChange}>
-                {FONTS.map((font) => (
-                    <option key={font.name} value={font.family}>{font.name}</option>
-                ))}
-            </select>
-            <TextInput
-                type="number"
-                value={String(fontSize)}
-                onChange={handleFontSizeChange}
-                onBlur={commitDraft}
-            />
-            <TextInput
-                type="color"
-                value={fontColor}
-                onChange={handleFontColorChange}
-                onBlur={commitDraft}
-            />
+            <h3>Стиль текста</h3>
+            <label className={styles.field}>
+                <span>Шрифт</span>
+                <select value={fontFamily} onChange={handleFontFamilyChange}>
+                    {FONTS.map((font) => (
+                        <option key={font.name} value={font.family}>{font.name}</option>
+                    ))}
+                </select>
+            </label>
+            <label className={styles.field}>
+                <span>Размер</span>
+                <TextInput
+                    type="number"
+                    value={String(fontSize)}
+                    onChange={handleFontSizeChange}
+                    onBlur={commitDraft}
+                />
+            </label>
+            <label className={styles.field}>
+                <span>Цвет</span>
+                <TextInput
+                    type="color"
+                    value={fontColor}
+                    onChange={handleFontColorChange}
+                    onBlur={commitDraft}
+                />
+            </label>
         </>
-    )
+    );
 }
 
 export {

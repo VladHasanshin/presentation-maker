@@ -1,0 +1,13 @@
+.state {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: #f5f6f8;
+    color: #626b76;
+    font-size: 14px;
+    text-align: center;
+}

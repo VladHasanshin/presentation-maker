@@ -1,24 +1,141 @@
 .toolbar {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 16px;
+    background: #ffffff;
+    border-bottom: 1px solid #e1e5ea;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.actions {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.statusGroup {
+    display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 8px;
-    background: #f3f4f6;
-    border-bottom: 1px solid #dddddd;
-    border-radius: 10px;
-    min-height: 45px;
+    height: 100%;
+    padding-left: 12px;
+    border-left: 1px solid #e1e5ea;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.titleInput {
+    width: 180px;
+    height: 36px;
+}
+
+.iconButton {
+    width: 32px;
+    padding: 0;
+    font-size: 18px;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background: #e1e5ea;
+    flex-shrink: 0;
+}
+
+.spacer {
+    flex: 1;
+    min-width: 8px;
+}
+
+.saveStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #edf3ff;
+    color: #356ae6;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.saveDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.saveStatusIdle {
+    background: #f0f2f5;
+    color: #626b76;
+}
+
+.saveStatusSaving {
+    background: #edf3ff;
+    color: #356ae6;
+}
+
+.saveStatusSaving .saveDot {
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.saveStatusSaved {
+    background: #edf8f1;
+    color: #238653;
+}
+
+.saveStatusError {
+    background: #fff0f0;
+    color: #d64545;
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
 }
 
 .hidden {
     display: none;
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (max-width: 1279px) {
     .toolbar {
-        gap: 8px;
-        padding: 8px 12px;
-        height: 5%;
-        min-height: 55px;
+        padding: 0 12px;
+    }
+
+    .actions {
+        gap: 6px;
+    }
+
+    .statusGroup {
+        padding-left: 8px;
+    }
+
+    .titleInput {
+        width: 140px;
     }
 }

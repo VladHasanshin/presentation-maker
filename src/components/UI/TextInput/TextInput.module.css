@@ -1,36 +1,51 @@
-/* Общие стили для обоих типов */
 .input {
-    padding: 6px 8px;
-    border: 1px solid #dadce0;
-    border-radius: 10px;
-    font-size: 12px;
-    box-sizing: border-box;
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #e1e5ea;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #20242a;
+    font-size: 14px;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.input::placeholder {
+    color: #9299a3;
+}
+
+.input:hover {
+    border-color: #cbd1d9;
 }
 
 .input:focus {
-    outline: none;
-    border-color: #59b4e4;
+    border-color: #356ae6;
+    box-shadow: 0 0 0 3px #edf3ff;
 }
 
-.input[type="color"] {
-    padding: 5px;
-    height: 30px;
+.inputError {
+    border-color: #d64545;
+}
+
+.inputError:focus {
+    border-color: #d64545;
+    box-shadow: 0 0 0 3px #fff0f0;
+}
+
+.input[type='color'] {
+    padding: 4px;
     cursor: pointer;
 }
 
 textarea.input {
-    resize: none;
+    height: auto;
     min-height: 40px;
-    line-height: 1;
+    padding: 8px 12px;
+    line-height: 1.45;
+    resize: none;
     overflow: hidden;
     background-color: transparent;
-}
-
-@media screen and (min-width: 768px) {
-    .input {
-        padding: 8px 10px;
-        font-size: 14px;
-    }
 }

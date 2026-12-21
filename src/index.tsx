@@ -2,24 +2,17 @@
 import './styles/fonts.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './components/App.js';
-import { addEditorChangeHandler, getState, setInitialState } from './editor.js';
 import { createTestPresentation } from './data.js';
+import { Provider } from 'react-redux';
+import { store } from './store/index.js';
+import { loadPresentation } from './store/slices/historySlice.js';
 
 const initialData = createTestPresentation();
-setInitialState(initialData);
+store.dispatch(loadPresentation(initialData));
 const root = createRoot(document.getElementById('root')!);
 
-function renderApp(): void {
-  const presentation = getState();
-
-  if (!presentation) {
-    root.render(<div>Презентация не загружена</div>);
-    return;
-  }
-
-  root.render(<App presentation={presentation} />);
-}
-
-renderApp();
-
-addEditorChangeHandler(renderApp);
+root.render(
+<Provider store={store}>
+  <App />
+</Provider>
+);

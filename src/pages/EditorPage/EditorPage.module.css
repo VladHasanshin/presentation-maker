@@ -1,0 +1,35 @@
+.editorPageContainer {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: #f5f6f8;
+}
+
+.mainArea {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pdfExportContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 960px;
+    height: 540px;
+    z-index: -1000;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.noPresentation {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 100vh;
+    font-size: 14px;
+    color: #626b76;
+}

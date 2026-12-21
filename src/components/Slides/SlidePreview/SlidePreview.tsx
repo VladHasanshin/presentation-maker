@@ -1,24 +1,28 @@
-import type { Position } from '../../../hooks/useDragAndDrop.js';
-import type { Slide, Background } from '../../../types/slide.js';
+import type { Position } from '@/hooks/useDragAndDrop.js';
+import type { Slide, Background } from '@/types/slide.js';
 import { SlideObject } from '../SlideObject/SlideObject.js';
 import { useEffect, useRef, useState } from 'react';
 import styles from './SlidePreview.module.css';
-import type { Size } from '../../../hooks/useResize.js';
-import { MoveObjectParams, ResizeObjectParams } from '../../../types/objects.js';
+import type { Size } from '@/hooks/useResize.js';
+import { MoveObjectParams, ResizeObjectParams } from '@/types/objects.js';
 
 const SLIDE_WIDTH = 960;
 const SLIDE_HEIGHT = 540;
 const MIN_SIZE = 30;
 
+interface SlideEditing {
+  selectedIds: string[];
+  onTextChange: (objectId: string, text: string) => void;
+  onObjectClick: (objectId: string, shiftKey: boolean) => void;
+  onEmptyClick: () => void;
+  onObjectsMove: (updates: MoveObjectParams[]) => void;
+  onObjectsResize: (updates: ResizeObjectParams[]) => void;
+}
+
 interface SlidePreviewProps {
-  selectedIds?: string[];
   slide: Slide;
   scale?: number;
-  onTextChange?: (objectId: string, text: string) => void;
-  onObjectClick?: (objectId: string, shiftKey: boolean) => void;
-  onEmptyClick?: () => void;
-  onObjectsMove?: (updates: MoveObjectParams[]) => void;
-  onObjectsResize?: (updates: ResizeObjectParams[]) => void
+  editing?: SlideEditing;
 }
 
 function getBackgroundStyle(background: Background) {
@@ -57,7 +61,8 @@ function getBackgroundStyle(background: Background) {
   }
 }
 
-function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObjectClick, onEmptyClick, onObjectsMove, onObjectsResize }: SlidePreviewProps) {
+function SlidePreview({ slide, scale = 1, editing }: SlidePreviewProps) {
+  const selectedIds = editing?.selectedIds ?? [];
 
   const startPosRef = useRef<Map<string, Position>>(new Map());
   const startSizeRef = useRef<Map<string, Size>>(new Map());
@@ -78,7 +83,7 @@ function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObje
 
   function handleSlideClick(e: React.MouseEvent) {
     if (e.target === e.currentTarget) {
-        onEmptyClick?.();
+        editing?.onEmptyClick();
     }
 }
 
@@ -137,7 +142,7 @@ function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObje
     }
     
     if (updates.length > 0) {
-      onObjectsResize?.(updates);
+      editing?.onObjectsResize(updates);
     }
 
     temporarySizeRef.current = null;
@@ -190,7 +195,7 @@ function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObje
     }
 
     if (updates.length > 0) {
-      onObjectsMove?.(updates);
+      editing?.onObjectsMove(updates);
     }
 
     temporaryPosRef.current = null;
@@ -232,8 +237,8 @@ function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObje
             object={object}
             isSelected={selectedIds.includes(object.id)}
             scale={scale}
-            onTextChange={onTextChange}
-            onClick={(e) => onObjectClick?.(object.id, e.shiftKey)}
+            onTextChange={editing?.onTextChange}
+            onClick={editing ? (e) => editing.onObjectClick(object.id, e.shiftKey) : undefined}
             onDragStart={handleObjectDragStart}
             onDragMove={handleObjectDragMove}
             onDragEnd={handleObjectDragEnd}
@@ -248,3 +253,4 @@ function SlidePreview({ slide, scale = 1, selectedIds = [], onTextChange, onObje
 }
 
 export { SlidePreview };
+export type { SlideEditing };

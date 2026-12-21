@@ -26,7 +26,7 @@ function usePdfExport() {
 
                 if (!node) continue;
 
-                const canvas = await html2canvas(node, {scale: 2});
+                const canvas = await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
                 const imgData = canvas.toDataURL('image/png');
 
                 if (i > 0) {

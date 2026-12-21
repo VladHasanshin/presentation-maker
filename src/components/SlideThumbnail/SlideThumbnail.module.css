@@ -1,0 +1,27 @@
+.thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #e1e5ea;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+}
+
+.text {
+    position: absolute;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+}
+
+.image {
+    position: absolute;
+    object-fit: cover;
+}

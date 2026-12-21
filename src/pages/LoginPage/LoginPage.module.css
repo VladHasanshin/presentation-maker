@@ -1,0 +1,82 @@
+.login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #f5f6f8;
+}
+
+.loginForm {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e1e5ea;
+    border-radius: 8px;
+}
+
+.loginForm h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #20242a;
+}
+
+.loginEmail,
+.loginPassword {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #626b76;
+}
+
+.loginForm button {
+    width: 100%;
+}
+
+.error {
+    margin: 0;
+    color: #d64545;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.serverError {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #fff0f0;
+    color: #d64545;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.loginForm > p {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: #626b76;
+}
+
+.loginForm a {
+    color: #356ae6;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.loginForm a:hover {
+    text-decoration: underline;
+}
+
+@media screen and (max-width: 480px) {
+    .loginForm {
+        padding: 24px;
+    }
+}

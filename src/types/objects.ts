@@ -1,24 +1,4 @@
-type BaseObject = {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-}
-
-type TextObject = BaseObject & {
-    type: 'text';
-    id: string;
-    text: string;
-    fontFamily: string;
-    fontSize: number;
-    fontColor: string;
-}
-
-type ImageObject = BaseObject & {
-    type: 'image';
-    id: string;
-    src: string;
-}
+import type { TextObject, ImageObject, SlideObject } from "@/schemas/presentation.js"
 
 type ObjectId = {
     objectId: string
@@ -39,8 +19,6 @@ type UpdateTextObjectStyleParams = ObjectId & {
     newFontSize?: number, 
     newFontColor?: string
 }
-
-type SlideObject = TextObject | ImageObject
 
 type TextObjectInput = Omit<TextObject, 'id' | 'type'>;
 type ImageObjectInput = Omit<ImageObject, 'id' | 'type'>;

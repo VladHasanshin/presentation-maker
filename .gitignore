@@ -3,3 +3,12 @@ dist/
 .env
 *.local
 .DS_Store
+
+server/.env
+server/data.db
+server/data.db-*
+server/uploads/*
+!server/uploads/.gitkeep
+!server/uploads/presentations/
+server/uploads/presentations/*
+!server/uploads/presentations/.gitkeep

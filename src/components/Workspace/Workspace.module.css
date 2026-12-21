@@ -8,52 +8,38 @@
 .slideArea {
     flex: 1;
     display: flex;
+    align-items: center;
+    justify-content: center;
     min-width: 0;
     min-height: 0;
-    justify-content: center;
-    align-items: center;
-    background: #e5e7eb;
-    padding: 0 20px;
-    border: 2px solid transparent;
-    border-radius: 10px;
+    padding: 32px;
+    background: #eceff2;
+    overflow: hidden;
 }
 
 .propertiesArea {
-    width: 8%;
-    min-width: 80px; 
-    padding: 6px;
+    width: 280px;
+    flex-shrink: 0;
+    padding: 16px;
     overflow-y: auto;
+    overflow-x: hidden;
     background: #ffffff;
-    border-left: 1px solid #dddddd;
-    border-radius: 10px;
+    border-left: 1px solid #e1e5ea;
 }
 
 .empty {
-    color: #6b7280;
-    font-size: 18px;
+    color: #626b76;
+    font-size: 14px;
     text-align: center;
 }
 
-@media screen and (min-width: 768px) {
-    .propertiesArea {
-        width: 10%;
-        min-width: 100px;
-        padding: 8px;
+@media screen and (max-width: 1279px) {
+    .slideArea {
+        padding: 16px;
     }
-}
 
-@media screen and (min-width: 992px) {
     .propertiesArea {
-        width: 12%;
-        min-width: 120px;
-        padding: 10px;
-    }
-}
-
-@media screen and (min-width: 1200px) {
-    .propertiesArea {
-        width: 15%;
-        min-width: 150px;
+        width: 224px;
         padding: 12px;
     }
 }
