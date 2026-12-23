@@ -40,8 +40,7 @@ export const SlideSchema = z.object({
 export const PresentationSchema = z.object({
     id: z.string(),
     name: z.string().min(1).max(200),
-    slides: z.array(SlideSchema),
-    activeSlide: z.string().nullable()
+    slides: z.array(SlideSchema)
 });
 
 export type Background = z.infer<typeof BackgroundSchema>;

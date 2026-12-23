@@ -14,7 +14,6 @@ import {
     addSlide as addSlideFn, 
     removeSlides as removeSlidesFn,
     moveSlide as moveSlideFn,
-    setActiveSlide as setActiveSlideFn,
     duplicateSlide as duplicateSlideFn,
     clearSlideBackground as clearSlideBackgroundFn,
     setSlideBackgroundColor as setSlideBackgroundColorFn,
@@ -38,17 +37,26 @@ import {
 
 export interface PresentationState {
     presentation: Presentation | null;
+    activeSlideId: string | null;
 }
 
 const initialState: PresentationState = {
-    presentation: null
+    presentation: null,
+    activeSlideId: null
 }
 
 type SlideTransform = (slide: Slide) => Slide;
 
+function chooseActiveSlide(presentation: Presentation, currentId: string | null): string | null {
+    if (currentId && presentation.slides.some((slide) => slide.id === currentId)) {
+        return currentId;
+    }
+    return presentation.slides[0]?.id ?? null;
+}
+
 function updateActiveSlide(state: PresentationState, transform: SlideTransform): void {
-    if (!state.presentation || !state.presentation.activeSlide) return;
-    const activeId = state.presentation.activeSlide;
+    if (!state.presentation || !state.activeSlideId) return;
+    const activeId = state.activeSlideId;
     state.presentation.slides = state.presentation.slides.map(
         (slide) => slide.id === activeId ? transform(current(slide)) : slide
     );
@@ -60,10 +68,12 @@ const presentationSlice = createSlice({
     reducers: {
         setPresentation: (state, action: PayloadAction<Presentation>) => {
             state.presentation = action.payload;
+            state.activeSlideId = chooseActiveSlide(action.payload, state.activeSlideId);
         },
         setActiveSlide: (state, action: PayloadAction<string>) => {
             if (!state.presentation) return;
-            state.presentation = setActiveSlideFn(current(state.presentation), action.payload);
+            if (!state.presentation.slides.some((slide) => slide.id === action.payload)) return;
+            state.activeSlideId = action.payload;
         },
         updatePresentationName: (state, action: PayloadAction<string>) => {
             if (!state.presentation) return;
@@ -72,10 +82,13 @@ const presentationSlice = createSlice({
         addSlide: (state, action: PayloadAction<{ slideName?: string }>) => {
             if (!state.presentation) return;
             state.presentation = addSlideFn(current(state.presentation), action.payload.slideName);
+            const newSlide = state.presentation.slides[state.presentation.slides.length - 1];
+            if (newSlide) state.activeSlideId = newSlide.id;
         },
         removeSlides: (state, action: PayloadAction<{ slideIds: string[] }>) => {
             if (!state.presentation) return;
             state.presentation = removeSlidesFn(current(state.presentation), action.payload.slideIds);
+            state.activeSlideId = chooseActiveSlide(state.presentation, state.activeSlideId);
         },
         moveSlide: (state, action: PayloadAction<{ slideId: string; newIndex: number }>) => {
             if (!state.presentation) return;
@@ -84,6 +97,9 @@ const presentationSlice = createSlice({
         duplicateSlide: (state, action: PayloadAction<{ slideId: string }>) => {
             if (!state.presentation) return;
             state.presentation = duplicateSlideFn(current(state.presentation), action.payload.slideId);
+            const sourceIndex = state.presentation.slides.findIndex((slide) => slide.id === action.payload.slideId);
+            const duplicate = sourceIndex >= 0 ? state.presentation.slides[sourceIndex + 1] : undefined;
+            if (duplicate) state.activeSlideId = duplicate.id;
         },
         setSlideBackgroundColor: (state, action: PayloadAction<string>) => {
             updateActiveSlide(state, (slide) => setSlideBackgroundColorFn(slide, action.payload));

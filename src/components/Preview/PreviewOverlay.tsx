@@ -7,16 +7,17 @@ import styles from './PreviewOverlay.module.css';
 
 interface PreviewOverlayProps {
     presentation: Presentation;
+    initialSlideId?: string | null;
     onClose: () => void;
 }
 
-function PreviewOverlay({ presentation, onClose }: PreviewOverlayProps) {
+function PreviewOverlay({ presentation, initialSlideId, onClose }: PreviewOverlayProps) {
     const slidesCount = presentation.slides.length;
     const lastIndex = Math.max(slidesCount - 1, 0);
 
     const [index, setIndex] = useState(() => {
-        const activeIndex = presentation.slides.findIndex((slide) => slide.id === presentation.activeSlide);
-        return activeIndex === -1 ? 0 : activeIndex;
+        const initialIndex = presentation.slides.findIndex((slide) => slide.id === initialSlideId);
+        return initialIndex === -1 ? 0 : initialIndex;
     });
 
     const { ref, scale } = useFitScale();

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addSlide, removeSlides, moveSlide, setActiveSlide, duplicateSlide, setSlideBackgroundColor, setSlideBackgroundImage, setSlideBackgroundGradient, clearSlideBackground } from '../functions/slide.js';
+import { addSlide, removeSlides, moveSlide, duplicateSlide, setSlideBackgroundColor, setSlideBackgroundImage, setSlideBackgroundGradient, clearSlideBackground } from '../functions/slide.js';
 import { createPresentation } from '../functions/presentation.js';
 
 describe('addSlide', () => {
@@ -60,16 +60,17 @@ describe('moveSlide', () => {
     });
 });
 
-describe('setActiveSlide', () => {
-    it('Должен поставить данный слайд активным для презентации', () => {
+describe('activeSlide', () => {
+    it('Не должен храниться в презентации', () => {
         const presentation = createPresentation('Test presentation');
-        const originalLength = presentation.slides.length;
-        let updatedPresentation = addSlide(presentation);
-        const slideId = updatedPresentation.slides[1].id;
-        updatedPresentation = setActiveSlide(updatedPresentation, slideId);
-        expect(presentation.slides.length).toBe(originalLength);
-        expect(updatedPresentation.slides.length).toBe(originalLength + 1);
-        expect(updatedPresentation.activeSlide).toBe(slideId);
+        const updatedPresentation = addSlide(presentation);
+        const duplicatedPresentation = duplicateSlide(updatedPresentation, updatedPresentation.slides[1].id);
+        const trimmedPresentation = removeSlides(duplicatedPresentation, [duplicatedPresentation.slides[1].id]);
+
+        expect(presentation).not.toHaveProperty('activeSlide');
+        expect(updatedPresentation).not.toHaveProperty('activeSlide');
+        expect(duplicatedPresentation).not.toHaveProperty('activeSlide');
+        expect(trimmedPresentation).not.toHaveProperty('activeSlide');
     });
 });
 
