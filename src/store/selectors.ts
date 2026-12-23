@@ -7,14 +7,14 @@ const EMPTY_SLIDES: Slide[] = [];
 export const getPresentation = (state: RootState) => state.presentation.presentation;
 export const getHasPresentation = (state: RootState) => state.presentation.presentation !== null;
 export const getPresentationName = (state: RootState) => state.presentation.presentation?.name ?? '';
-export const getActiveSlideId = (state: RootState) => state.presentation.presentation?.activeSlide ?? null;
+export const getActiveSlideId = (state: RootState) => state.presentation.activeSlideId;
 export const getSlides = (state: RootState) => state.presentation.presentation?.slides ?? EMPTY_SLIDES;
 
 export const getActiveSlide = createSelector(
-    [getPresentation],
-    (presentation) => {
-        if (!presentation) return null;
-        return presentation.slides.find((slide) => slide.id === presentation.activeSlide) ?? null;
+    [getPresentation, getActiveSlideId],
+    (presentation, activeSlideId) => {
+        if (!presentation || !activeSlideId) return null;
+        return presentation.slides.find((slide) => slide.id === activeSlideId) ?? null;
     }
 );
 

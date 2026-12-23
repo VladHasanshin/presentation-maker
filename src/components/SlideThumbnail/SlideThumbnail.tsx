@@ -1,61 +1,30 @@
-import type { Slide, Background } from '@/types/slide.js';
+import { useEffect, useRef, useState } from 'react';
+import type { Slide } from '@/types/slide.js';
+import { SlidePreview } from '@/components/Slides/SlidePreview/SlidePreview.js';
 import styles from './SlideThumbnail.module.css';
 
-function getBackgroundStyle(background: Background): React.CSSProperties {
-    if (!background) return { backgroundColor: '#ffffff'};
+const SLIDE_WIDTH = 960;
 
-    switch (background.type) {
-        case 'color':
-            return { backgroundColor: background.color };
-        case 'image':
-            return {
-                backgroundImage: `url(${background.src})`,
-                backgroundPosition: 'center',
-                backgroundSize: 'cover',
-                backgroundRepeat: 'no-repeat'
-            };
-        case 'gradient': {
-            const colors = background.colors?.length ? background.colors : ['#ffffff', '#ffffff'];
-            if ((background.gradientType ?? 'linear') === 'radial') {
-                return { backgroundImage: `radial-gradient(circle, ${colors.join(', ')})` };
-            }
-            return { backgroundImage: `linear-gradient(${background.angle ?? 90}deg, ${colors.join(', ')})` };
-        }
-    }
-}
+function SlideThumbnail({ slide }: { slide: Slide }) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [scale, setScale] = useState(0);
 
-function SlideThumbnail({ slide }: { slide: Slide}) {
+    useEffect(() => {
+        const element = containerRef.current;
+        if (!element) return;
+
+        const updateScale = () => setScale(element.clientWidth / SLIDE_WIDTH);
+        updateScale();
+
+        const observer = new ResizeObserver(updateScale);
+        observer.observe(element);
+
+        return () => observer.disconnect();
+    }, []);
+
     return (
-        <div className={styles.thumbnail}>
-            <div className={styles.slide} style={getBackgroundStyle(slide.background)}>
-                {slide.slideObjects.map((obj) => {
-                    const position: React.CSSProperties = {
-                        left: `${(obj.x / 960) * 100}%`,
-                        top: `${(obj.y / 540) * 100}%`,
-                        width: `${(obj.width / 960) * 100}%`,
-                        height: `${(obj.height / 540) * 100}%`
-                    };
-
-                    if (obj.type === 'text') {
-                        return (
-                            <div
-                                key={obj.id}
-                                className={styles.text}
-                                style={{
-                                    ...position,
-                                    fontFamily: obj.fontFamily,
-                                    fontSize: `${Math.max(3, obj.fontSize * 0.2)}px`,
-                                    color: obj.fontColor
-                                }}
-                            >
-                                {obj.text}
-                            </div>
-                        );
-                    }
-
-                    return <img key={obj.id} src={obj.src} alt="" className={styles.image} style={position} />;
-                })}
-            </div>
+        <div ref={containerRef} className={styles.thumbnail}>
+            <SlidePreview slide={slide} scale={scale} />
         </div>
     );
 }

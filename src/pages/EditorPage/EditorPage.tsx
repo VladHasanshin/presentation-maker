@@ -10,7 +10,7 @@ import { usePdfExport } from '@/hooks/usePdfExport.js';
 import { useServerSync } from '@/hooks/useServerSync.js';
 import { setPreviewMode } from '@/store/slices/uiSlice.js';
 import { useAppDispatch } from '@/store/hooks.js';
-import { getPresentation, getPreview } from '@/store/selectors.js';
+import { getActiveSlideId, getPresentation, getPreview } from '@/store/selectors.js';
 import { fetchPresentation } from '@/store/slices/serverSlice.js';
 import styles from './EditorPage.module.css';
 import { useParams } from 'react-router-dom';
@@ -23,6 +23,7 @@ function EditorPage() {
   const dispatch = useAppDispatch();
   const handleError = useApiError();
   const presentation = useSelector(getPresentation);
+  const activeSlideId = useSelector(getActiveSlideId);
   const isPreviewMode = useSelector(getPreview);
   const { onUndo, onRedo } = useHistoryUI();
   const { exportToPdf, exportTarget, slideRefs } = usePdfExport();
@@ -106,6 +107,7 @@ function EditorPage() {
     return (
       <PreviewOverlay
         presentation={presentation}
+        initialSlideId={activeSlideId}
         onClose={() => dispatch(setPreviewMode(false))}
       />
     );

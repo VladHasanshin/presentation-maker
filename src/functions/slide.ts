@@ -16,18 +16,12 @@ function addSlide(presentation: Presentation, slideName?: string): Presentation 
     const clonedPresentation = structuredClone(presentation);
     const newSlide = createDefaultSlide(slideName || `Слайд ${presentation.slides.length + 1}`);
     clonedPresentation.slides.push(newSlide);
-    clonedPresentation.activeSlide = newSlide.id;
     return clonedPresentation;
 }
 
 function removeSlides(presentation: Presentation, slideIds: string[]): Presentation {
     const clonedPresentation = structuredClone(presentation);
     clonedPresentation.slides = clonedPresentation.slides.filter(slide => !slideIds.includes(slide.id));
-    if (clonedPresentation.activeSlide && slideIds.includes(clonedPresentation.activeSlide)) {
-        clonedPresentation.activeSlide = clonedPresentation.slides.length
-            ? clonedPresentation.slides[0].id
-            : null;
-    }
     return clonedPresentation;
 }
 
@@ -47,16 +41,6 @@ function moveSlide(presentation: Presentation, slideId: string, newIndex: number
     return clonedPresentation;
 }
 
-function setActiveSlide(presentation: Presentation, slideId: string): Presentation {
-    const slideExist = presentation.slides.findIndex(slide => slide.id === slideId);
-    if (slideExist === -1 || presentation.activeSlide === slideId) {
-        return presentation;
-    }
-    const clonedPresentation = structuredClone(presentation);
-    clonedPresentation.activeSlide = slideId;
-    return clonedPresentation;
-}
-
 function duplicateSlide(presentation: Presentation, slideId: string): Presentation {
     const currentIndex = presentation.slides.findIndex(slide => slide.id === slideId);
     if (currentIndex === -1) {
@@ -66,7 +50,6 @@ function duplicateSlide(presentation: Presentation, slideId: string): Presentati
     const newSlide = structuredClone(clonedPresentation.slides[currentIndex]);
     newSlide.id = generateId();
     clonedPresentation.slides.splice(currentIndex + 1, 0, newSlide);
-    clonedPresentation.activeSlide = newSlide.id;
     return clonedPresentation;
 }
 
@@ -110,7 +93,6 @@ export {
     addSlide,
     removeSlides,
     moveSlide,
-    setActiveSlide,
     duplicateSlide,
     setSlideBackgroundColor,
     setSlideBackgroundImage,

@@ -6,22 +6,5 @@
     border-radius: 6px;
     overflow: hidden;
     background: #ffffff;
-}
-
-.slide {
-    position: absolute;
-    inset: 0;
-}
-
-.text {
-    position: absolute;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    line-height: 1.2;
-}
-
-.image {
-    position: absolute;
-    object-fit: cover;
+    pointer-events: none;
 }

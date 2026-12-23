@@ -95,9 +95,7 @@ function PresentationsPage() {
                 ) : (
                     <ul className={styles.grid}>
                         {presentations.map((presentation) => {
-                            const activeSlide =
-                                presentation.slides.find((slide) => slide.id === presentation.activeSlide)
-                                ?? presentation.slides[0];
+                            const previewSlide = presentation.slides[0];
 
                             return (
                                 <li key={presentation.id} className={styles.card}>
@@ -105,9 +103,9 @@ function PresentationsPage() {
                                         {presentation.name}
                                     </Link>
 
-                                    {activeSlide && (
+                                    {previewSlide && (
                                         <Link to={`/editor/${presentation.id}`} className={styles.preview}>
-                                            <SlideThumbnail slide={activeSlide} />
+                                            <SlideThumbnail slide={previewSlide} />
                                         </Link>
                                     )}
 

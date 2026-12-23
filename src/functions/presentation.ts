@@ -17,8 +17,7 @@ function createPresentation(name: string): Presentation {
     return {
         id: generateId(),
         name,
-        slides: [defaultSlide],
-        activeSlide: defaultSlide.id
+        slides: [defaultSlide]
     };
 }
  
